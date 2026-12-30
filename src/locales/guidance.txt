@@ -1,0 +1,62 @@
+
+meeting|Meeting debrief|Mødeopsamling|Mötesanteckningar|Møteoppsummering|Møteoppsummering|Susitikimo apžvalga|Kokouksen yhteenveto
+purpose|Purpose and context|Formål og baggrund|Syfte och bakgrund|Formål og bakgrunn|Føremål og bakgrunn|Tikslas ir aplinkybės|Tavoite ja tausta
+participants|Participants and roles|Deltagere og roller|Deltagare och roller|Deltakere og roller|Deltakarar og roller|Dalyviai ir vaidmenys|Osallistujat ja roolit
+decisions|Decisions and reasoning|Beslutninger og begrundelser|Beslut och motivering|Beslutninger og begrunnelser|Avgjerder og grunngivingar|Sprendimai ir motyvai|Päätökset ja perustelut
+actions|Actions, owners and deadlines|Handlinger, ansvarlige og frister|Åtgärder, ansvariga och tidsfrister|Tiltak, ansvarlige og frister|Tiltak, ansvarlege og fristar|Veiksmai, atsakingi asmenys ir terminai|Toimet, vastuuhenkilöt ja määräajat
+questions|Open questions|Åbne spørgsmål|Öppna frågor|Åpne spørsmål|Opne spørsmål|Atviri klausimai|Avoimet kysymykset
+customer|Customer conversation|Kundesamtale|Kundsamtal|Kundesamtale|Kundesamtale|Pokalbis su klientu|Asiakaskeskustelu
+customerNeed|Customer need|Kundens behov|Kundens behov|Kundens behov|Kunden sitt behov|Kliento poreikis|Asiakkaan tarve
+context|Background and constraints|Baggrund og begrænsninger|Bakgrund och begränsningar|Bakgrunn og begrensninger|Bakgrunn og avgrensingar|Aplinkybės ir apribojimai|Tausta ja rajoitteet
+commitments|What we promised|Det vi lovede|Vad vi lovade|Det vi lovet|Det vi lova|Ką pažadėjome|Mitä lupasimme
+risks|Risks and concerns|Risici og bekymringer|Risker och farhågor|Risiko og bekymringer|Risiko og uro|Rizika ir rūpesčiai|Riskit ja huolenaiheet
+followUp|Next contact and owner|Næste kontakt og ansvarlig|Nästa kontakt och ansvarig|Neste kontakt og ansvarlig|Neste kontakt og ansvarleg|Kitas kontaktas ir atsakingas asmuo|Seuraava yhteydenotto ja vastuuhenkilö
+architecture|Architecture review|Arkitekturgennemgang|Arkitekturgranskning|Arkitekturgjennomgang|Arkitekturgjennomgang|Architektūros peržiūra|Arkkitehtuurin katselmointi
+options|Options considered|Overvejede muligheder|Övervägda alternativ|Vurderte alternativer|Vurderte alternativ|Svarstytos galimybės|Harkitut vaihtoehdot
+decision|Decision and rationale|Valg og begrundelse|Beslut och motivering|Beslutning og begrunnelse|Avgjerd og grunngiving|Sprendimas ir pagrindimas|Päätös ja perustelut
+consequences|Consequences and dependencies|Konsekvenser og afhængigheder|Konsekvenser och beroenden|Konsekvenser og avhengigheter|Følgjer og avhengnader|Pasekmės ir priklausomybės|Seuraukset ja riippuvuudet
+incident|Incident report|Hændelsesrapport|Incidentrapport|Hendelsesrapport|Hendingsrapport|Incidento ataskaita|Häiriöraportti
+impact|Impact and affected services|Påvirkning og berørte tjenester|Påverkan och berörda tjänster|Konsekvenser og berørte tjenester|Følgjer og råka tenester|Poveikis ir paveiktos paslaugos|Vaikutus ja palvelut
+timeline|Timeline|Tidslinje|Tidslinje|Tidslinje|Tidslinje|Įvykių seka|Aikajana
+cause|Known facts and possible causes|Fakta og mulige årsager|Fakta och möjliga orsaker|Fakta og mulige årsaker|Fakta og moglege årsaker|Faktai ir galimos priežastys|Faktat ja mahdolliset syyt
+response|Response and recovery|Indsats og genopretning|Åtgärder och återställning|Tiltak og gjenoppretting|Tiltak og gjenoppretting|Reagavimas ir atkūrimas|Toimet ja palautuminen
+prevent|Prevention and owners|Forebyggelse og ansvarlige|Förebyggande åtgärder och ansvariga|Forebygging og ansvarlige|Førebygging og ansvarlege|Prevencija ir atsakomybė|Ehkäisy ja vastuut
+project|Project update|Projektstatus|Projektstatus|Prosjektstatus|Prosjektstatus|Projekto eiga|Projektin tilanne
+progress|Progress since last update|Fremskridt siden sidst|Framsteg sedan sist|Fremgang siden sist|Framgang sidan sist|Pažanga nuo praeito karto|Edistyminen edellisestä kerrasta
+milestones|Upcoming milestones|Kommende milepæle|Kommande milstolpar|Neste milepæler|Neste milepålar|Artimiausi etapai|Seuraavat välitavoitteet
+help|Help needed|Behov for hjælp|Behov av hjälp|Behov for hjelp|Behov for hjelp|Reikalinga pagalba|Tarvittava apu
+notes|Personal notes|Personlige noter|Personliga anteckningar|Personlige notater|Personlege notat|Asmeninės pastabos|Omat muistiinpanot
+ideas|Key ideas|Vigtigste idéer|Viktigaste idéerna|Hovedideer|Hovudidear|Pagrindinės mintys|Pääideat
+details|Details|Detaljer|Detaljer|Detaljer|Detaljar|Detalės|Yksityiskohdat
+reminders|Reminders|Påmindelser|Påminnelser|Påminnelser|Påminningar|Priminimai|Muistutukset
+discovery|Application discovery|Kortlægning af applikationer|Applikationskartläggning|Applikasjonskartlegging|Kartlegging av applikasjonar|Programos analizė|Sovelluskartoitus
+appPurpose|What problem does the application solve?|Hvilket problem løser applikationen?|Vilket problem löser applikationen?|Hvilket problem løser applikasjonen?|Kva problem løyser applikasjonen?|Kokią problemą sprendžia programa?|Minkä ongelman sovellus ratkaisee?
+appOwner|Who owns it and who operates it?|Hvem ejer og driver den?|Vem äger och driver den?|Hvem eier og drifter den?|Kven eig og driftar han?|Kam ji priklauso ir kas ją prižiūri?|Kuka omistaa sen ja vastaa ylläpidosta?
+appUsers|Who uses it and how often?|Hvem bruger den og hvor ofte?|Vem använder den och hur ofta?|Hvem bruker den og hvor ofte?|Kven brukar han og kor ofte?|Kas ja naudojasi ir kaip dažnai?|Kuka käyttää sitä ja kuinka usein?
+appData|Which data does it own or exchange?|Hvilke data ejer eller udveksler den?|Vilka data äger eller utbyter den?|Hvilke data eier eller utveksler den?|Kva data eig eller utvekslar han?|Kokius duomenis ji valdo arba perduoda?|Mitä tietoja se hallitsee tai vaihtaa?
+appDependencies|Which other systems rely on it?|Hvilke andre systemer afhænger af den?|Vilka andra system är beroende av den?|Hvilke andre systemer er avhengige av den?|Kva andre system er avhengige av han?|Kurios kitos sistemos nuo jos priklauso?|Mitkä muut järjestelmät tarvitsevat sitä?
+appFailure|What happens if it is unavailable for a day?|Hvad sker der, hvis den er nede i en dag?|Vad händer om den ligger nere en dag?|Hva skjer hvis den er nede en dag?|Kva skjer om han er nede ein dag?|Kas nutiks, jei ji neveiks dieną?|Mitä tapahtuu, jos se ei toimi päivään?
+process|Business process discovery|Kortlægning af forretningsprocesser|Kartläggning av affärsprocesser|Kartlegging av forretningsprosesser|Kartlegging av forretningsprosessar|Verslo proceso analizė|Liiketoimintaprosessin kartoitus
+trigger|What starts the process?|Hvad sætter processen i gang?|Vad startar processen?|Hva starter prosessen?|Kva startar prosessen?|Kas pradeda procesą?|Mikä käynnistää prosessin?
+steps|Walk through a recent case, step by step.|Gennemgå en nylig sag trin for trin.|Beskriv ett nyligt ärende steg för steg.|Beskriv en nylig sak trinn for trinn.|Skildre ei nyleg sak steg for steg.|Žingsnis po žingsnio apibūdinkite naujausią atvejį.|Käy läpi tuore tapaus vaihe vaiheelta.
+handoffs|Where does responsibility change hands?|Hvor skifter ansvaret hænder?|När övergår ansvaret till någon annan?|Når overføres ansvaret?|Når går ansvaret over til andre?|Kada atsakomybė perduodama kitam?|Milloin vastuu siirtyy toiselle?
+exceptions|Which exceptions change the usual outcome?|Hvilke undtagelser ændrer det sædvanlige resultat?|Vilka undantag ändrar det vanliga utfallet?|Hvilke unntak endrer det vanlige utfallet?|Kva unntak endrar det vanlege utfallet?|Kokios išimtys keičia įprastą rezultatą?|Mitkä poikkeukset muuttavat tavallista tulosta?
+outcome|How do you know the process is complete?|Hvordan ved du, at processen er afsluttet?|Hur vet du att processen är klar?|Hvordan vet du at prosessen er ferdig?|Korleis veit du at prosessen er ferdig?|Kaip žinote, kad procesas baigtas?|Mistä tiedät, että prosessi on valmis?
+assessment|Architecture assessment|Arkitekturvurdering|Arkitekturbedömning|Arkitekturvurdering|Arkitekturvurdering|Architektūros vertinimas|Arkkitehtuurin arviointi
+constraints|What constraints shaped the design?|Hvilke begrænsninger formede designet?|Vilka begränsningar formade lösningen?|Hvilke begrensninger formet løsningen?|Kva avgrensingar forma løysinga?|Kokie apribojimai lėmė sprendimą?|Mitkä rajoitteet vaikuttivat suunnitteluun?
+boundaries|Where are the system boundaries?|Hvor går systemgrænserne?|Var går systemgränserna?|Hvor går systemgrensene?|Kvar går systemgrensene?|Kur yra sistemos ribos?|Missä järjestelmän rajat kulkevat?
+tradeOff|Which trade-offs were intentional?|Hvilke kompromiser var bevidste?|Vilka avvägningar var medvetna?|Hvilke avveininger var bevisste?|Kva avvegingar var medvitne?|Kokie kompromisai buvo sąmoningi?|Mitkä kompromissit olivat tarkoituksellisia?
+resilience|How do you detect and recover from failure?|Hvordan opdager og afhjælper I fejl?|Hur upptäcker och åtgärdar ni fel?|Hvordan oppdager og retter dere feil?|Korleis oppdagar og rettar de feil?|Kaip aptinkate ir pašalinate gedimus?|Miten havaitsette vian ja palaudutte siitä?
+changeFirst|What would you change first and why?|Hvad ville du ændre først og hvorfor?|Vad skulle du ändra först och varför?|Hva ville du endret først og hvorfor?|Kva ville du endra først og kvifor?|Ką keistumėte pirmiausia ir kodėl?|Mitä muuttaisit ensin ja miksi?
+knowledge|Knowledge transfer|Vidensoverdragelse|Kunskapsöverföring|Kunnskapsoverføring|Kunnskapsoverføring|Žinių perdavimas|Tiedonsiirto
+tribal|What important knowledge is missing from the manual?|Hvilken vigtig viden mangler i vejledningen?|Vilken viktig kunskap saknas i manualen?|Hvilken viktig kunnskap mangler i veiledningen?|Kva viktig kunnskap manglar i rettleiinga?|Kokių svarbių žinių nėra vadove?|Mitkä tärkeät tiedot puuttuvat ohjeista?
+firstStep|Where should a new colleague start?|Hvor bør en ny kollega starte?|Var bör en ny kollega börja?|Hvor bør en ny kollega begynne?|Kvar bør ein ny kollega byrje?|Nuo ko pradėti naujam kolegai?|Mistä uuden kollegan pitäisi aloittaa?
+pitfalls|Which mistakes are easy to make?|Hvilke fejl er lette at begå?|Vilka misstag är lätta att göra?|Hvilke feil er lette å gjøre?|Kva feil er lette å gjere?|Kokių klaidų lengva padaryti?|Mitä virheitä syntyy helposti?
+evidence|Which sources do you trust when in doubt?|Hvilke kilder stoler du på, når du er i tvivl?|Vilka källor litar du på om du är osäker?|Hvilke kilder stoler du på når du er i tvil?|Kva kjelder stolar du på når du er i tvil?|Kokiais šaltiniais remiatės, kai abejojate?|Mihin lähteisiin luotat epävarmassa tilanteessa?
+advice|What is your most useful tip?|Hvad er dit bedste råd?|Vilket är ditt bästa råd?|Hva er ditt beste råd?|Kva er ditt beste råd?|Koks svarbiausias jūsų patarimas?|Mikä on hyödyllisin neuvosi?
+decisionsInterview|Decisions and exceptions|Beslutninger og undtagelser|Beslut och undantag|Beslutninger og unntak|Avgjerder og unntak|Sprendimai ir išimtys|Päätökset ja poikkeukset
+decisionOwner|Which decision do you make and for whom?|Hvilken beslutning tager du og for hvem?|Vilket beslut fattar du och för vem?|Hvilken beslutning tar du og for hvem?|Kva avgjerd tek du og for kven?|Kokį sprendimą priimate ir kam?|Minkä päätöksen teet ja kenelle?
+inputs|Which facts must be available first?|Hvilke oplysninger skal du have først?|Vilka uppgifter måste finnas först?|Hvilke opplysninger trenger du først?|Kva opplysningar treng du først?|Kokių duomenų reikia pirmiausia?|Mitä tietoja tarvitaan ensin?
+threshold|Which limits or thresholds apply?|Hvilke grænser eller tærskler gælder?|Vilka gränsvärden gäller?|Hvilke grenser gjelder?|Kva grenser gjeld?|Kokios ribos ar slenksčiai taikomi?|Mitä raja-arvoja sovelletaan?
+example|Describe a case close to a threshold.|Beskriv en sag tæt på en grænse.|Beskriv ett gränsfall.|Beskriv et grensetilfelle.|Skildre eit grensetilfelle.|Apibūdinkite ribinį atvejį.|Kuvaa rajatapaus.
+review|Who reviews disputed decisions?|Hvem gennemgår omstridte beslutninger?|Vem granskar ifrågasatta beslut?|Hvem vurderer omstridte beslutninger?|Kven vurderer omstridde avgjerder?|Kas peržiūri ginčijamus sprendimus?|Kuka arvioi kiistanalaiset päätökset?

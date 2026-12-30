@@ -1,0 +1,13 @@
+{
+  "name": "voxworks-model-baltic",
+  "version": "1.0.0",
+  "description": "Lithuanian speech recognition pack for Voxworks Studio",
+  "license": "Apache-2.0",
+  "files": [
+    "*.wasm",
+    "*.gz",
+    "LICENSE",
+    "NOTICE.txt",
+    "silero.txt"
+  ]
+}

@@ -1,0 +1,11 @@
+Voxworks Soundcheck
+FLEURS, Conneau et al. (2022), Google. Creative Commons Attribution 4.0 International.
+https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data
+https://arxiv.org/abs/2205.12446
+https://creativecommons.org/licenses/by/4.0/
+
+Development split, sentence 1517 from FLoRes-101
+da_dk/audio/dev.tar.gz — 10598537490073721096.wav
+en_us/audio/dev.tar.gz — 10885549230041454053.wav
+
+Voxworks adjusted the two playback levels, inserted silence and converted the recordings to 16 kHz mono PCM16 LE. The speakers and the dataset authors do not endorse Voxworks. The recording retains its CC BY 4.0 terms.

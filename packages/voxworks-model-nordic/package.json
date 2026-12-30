@@ -1,0 +1,13 @@
+{
+  "name": "voxworks-model-nordic",
+  "version": "1.0.0",
+  "description": "Danish, Swedish and Norwegian speech recognition pack for Voxworks Studio",
+  "license": "Apache-2.0",
+  "files": [
+    "*.wasm",
+    "*.gz",
+    "LICENSE",
+    "NOTICE.txt",
+    "silero.txt"
+  ]
+}

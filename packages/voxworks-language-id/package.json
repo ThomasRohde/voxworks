@@ -1,0 +1,13 @@
+{
+  "name": "voxworks-language-id",
+  "version": "1.0.0",
+  "description": "tinyLID spoken language identification model for Voxworks Studio",
+  "license": "Apache-2.0",
+  "files": [
+    "*.wasm",
+    "*.gz",
+    "LICENSE",
+    "NOTICE.txt",
+    "silero.txt"
+  ]
+}

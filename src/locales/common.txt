@@ -1,0 +1,92 @@
+dictate|Dictate|Diktér|Diktera|Dikter|Dikter|Diktuoti|Sanele
+transcribe|Transcribe|Transskriber|Transkribera|Transkriber|Transkriber|Transkribuoti|Litteroi
+debrief|Debrief|Opsamling|Avstämning|Oppsummering|Oppsummering|Apžvalga|Yhteenveto
+interview|Interview|Interview|Intervju|Intervju|Intervju|Interviu|Haastattelu
+lexicon|Lexicon|Ordbog|Ordlista|Ordliste|Ordliste|Žodynas|Sanasto
+library|Documents|Dokumenter|Dokument|Dokumenter|Dokument|Dokumentai|Asiakirjat
+templates|Templates|Skabeloner|Mallar|Maler|Malar|Šablonai|Mallit
+profiles|Profiles|Profiler|Profiler|Profiler|Profilar|Profiliai|Profiilit
+settings|Settings|Indstillinger|Inställningar|Innstillinger|Innstillingar|Nustatymai|Asetukset
+privacy|Privacy|Privatliv|Integritet|Personvern|Personvern|Privatumas|Tietosuoja
+models|Speech models|Talemodeller|Talmodeller|Talemodeller|Talemodellar|Kalbos modeliai|Puhemallit
+commands|Commands|Kommandoer|Kommandon|Kommandoer|Kommandoar|Komandos|Komennot
+workspaces|Workspaces|Arbejdsområder|Arbetsytor|Arbeidsområder|Arbeidsområde|Darbo sritys|Työtilat
+new|New document|Nyt dokument|Nytt dokument|Nytt dokument|Nytt dokument|Naujas dokumentas|Uusi asiakirja
+recent|Recent|Seneste|Senaste|Nylige|Nylege|Naujausi|Viimeisimmät
+viewAll|View all|Vis alle|Visa alla|Vis alle|Vis alle|Rodyti visus|Näytä kaikki
+untitled|Untitled note|Unavngivet note|Namnlös anteckning|Notat uten navn|Notat utan namn|Pastaba be pavadinimo|Nimetön muistiinpano
+write|Start typing or press Record…|Begynd at skrive eller tryk på Optag…|Börja skriva eller tryck på Spela in…|Begynn å skrive eller trykk Ta opp…|Byrj å skrive eller trykk Ta opp…|Rašykite arba spauskite Įrašyti…|Kirjoita tai paina Tallenna ääntä…
+title|Title|Titel|Titel|Tittel|Tittel|Pavadinimas|Otsikko
+words|words|ord|ord|ord|ord|žodžiai|sanaa
+word|word|ord|ord|ord|ord|žodis|sana
+duration|Duration|Varighed|Längd|Varighet|Lengd|Trukmė|Kesto
+undo|Undo|Fortryd|Ångra|Angre|Angre|Anuliuoti|Kumoa
+redo|Redo|Gentag|Gör om|Gjør om|Gjer om|Grąžinti|Tee uudelleen
+copy|Copy|Kopiér|Kopiera|Kopier|Kopier|Kopijuoti|Kopioi
+copied|Copied to clipboard|Kopieret til udklipsholder|Kopierat till urklipp|Kopiert til utklippstavlen|Kopiert til utklippstavla|Nukopijuota|Kopioitu leikepöydälle
+focus|Focus mode|Fokustilstand|Fokusläge|Fokusmodus|Fokusmodus|Susikaupimo režimas|Keskittymistila
+exitFocus|Exit focus|Afslut fokus|Avsluta fokus|Avslutt fokus|Avslutt fokus|Išeiti iš režimo|Poistu tilasta
+export|Export|Eksportér|Exportera|Eksporter|Eksporter|Eksportuoti|Vie
+import|Import|Importér|Importera|Importer|Importer|Importuoti|Tuo
+save|Save|Gem|Spara|Lagre|Lagre|Išsaugoti|Tallenna
+saving|Saving…|Gemmer…|Sparar…|Lagrer…|Lagrar…|Saugoma…|Tallennetaan…
+saved|Saved locally|Gemt lokalt|Sparat lokalt|Lagret lokalt|Lagra lokalt|Išsaugota įrenginyje|Tallennettu paikallisesti
+local|On device|På enheden|På enheten|På enheten|På eininga|Įrenginyje|Laitteessa
+offline|Offline|Offline|Offline|Frakoblet|Fråkopla|Neprisijungus|Offline
+session|Session only|Kun denne session|Endast sessionen|Kun denne økten|Berre denne økta|Tik seansui|Vain istunnossa
+error|Not saved|Ikke gemt|Inte sparat|Ikke lagret|Ikkje lagra|Neišsaugota|Ei tallennettu
+close|Close|Luk|Stäng|Lukk|Lukk|Uždaryti|Sulje
+cancel|Cancel|Annuller|Avbryt|Avbryt|Avbryt|Atšaukti|Peruuta
+done|Done|Færdig|Klar|Ferdig|Ferdig|Baigta|Valmis
+retry|Retry|Prøv igen|Försök igen|Prøv igjen|Prøv igjen|Bandyti dar kartą|Yritä uudelleen
+reload|Reload|Genindlæs|Ladda om|Last inn på nytt|Last inn på nytt|Įkelti iš naujo|Lataa uudelleen
+edit|Edit|Rediger|Redigera|Rediger|Rediger|Redaguoti|Muokkaa
+delete|Delete|Slet|Ta bort|Slett|Slett|Ištrinti|Poista
+remove|Remove|Fjern|Ta bort|Fjern|Fjern|Pašalinti|Poista
+search|Search|Søg|Sök|Søk|Søk|Ieškoti|Etsi
+replace|Replace|Erstat|Ersätt|Erstatt|Byt ut|Pakeisti|Korvaa
+replaceAll|Replace all|Erstat alle|Ersätt alla|Erstatt alle|Byt ut alle|Pakeisti visus|Korvaa kaikki
+find|Find and replace|Søg og erstat|Sök och ersätt|Søk og erstatt|Søk og byt ut|Rasti ir pakeisti|Etsi ja korvaa
+next|Next|Næste|Nästa|Neste|Neste|Kitas|Seuraava
+back|Back|Tilbage|Tillbaka|Tilbake|Tilbake|Atgal|Takaisin
+skip|Skip|Spring over|Hoppa över|Hopp over|Hopp over|Praleisti|Ohita
+finish|Finish|Afslut|Slutför|Fullfør|Fullfør|Baigti|Viimeistele
+duplicate|Duplicate|Dupliker|Duplicera|Dupliser|Dupliser|Kopijuoti|Monista
+add|Add|Tilføj|Lägg till|Legg til|Legg til|Pridėti|Lisää
+create|Create|Opret|Skapa|Opprett|Opprett|Sukurti|Luo
+name|Name|Navn|Namn|Navn|Namn|Vardas|Nimi
+all|All|Alle|Alla|Alle|Alle|Visi|Kaikki
+noResults|No matches|Ingen resultater|Inga träffar|Ingen treff|Ingen treff|Nerasta|Ei tuloksia
+menu|Menu|Menu|Meny|Meny|Meny|Meniu|Valikko
+enabled|Enabled|Aktiveret|Aktiverad|Aktivert|Aktivert|Įjungta|Käytössä
+disabled|Disabled|Slået fra|Avstängd|Deaktivert|Slått av|Išjungta|Pois käytöstä
+personal|Personal|Personlig|Personlig|Personlig|Personleg|Asmeninis|Henkilökohtainen
+corporate|Corporate|Virksomhed|Företag|Bedrift|Verksemd|Įmonės|Yrityksen
+language|Language|Sprog|Språk|Språk|Språk|Kalba|Kieli
+recognition|Recognition language|Talesprog|Talspråk|Talespråk|Talespråk|Atpažinimo kalba|Puhekieli
+documentLanguage|Document language|Dokumentsprog|Dokumentspråk|Dokumentspråk|Dokumentspråk|Dokumento kalba|Asiakirjan kieli
+target|Translate into|Oversæt til|Översätt till|Oversett til|Omset til|Versti į|Käännä kielelle
+interface|Interface language|Grænsefladesprog|Gränssnittsspråk|Grensesnittspråk|Språk i programmet|Sąsajos kalba|Käyttöliittymän kieli
+auto|Auto-detect|Registrer automatisk|Identifiera automatiskt|Oppdag automatisk|Finn automatisk|Aptikti automatiškai|Tunnista automaattisesti
+record|Record|Optag|Spela in|Ta opp|Ta opp|Įrašyti|Tallenna ääntä
+recording|Recording|Optager|Spelar in|Tar opp|Tek opp|Įrašoma|Äänitetään
+pause|Pause|Pause|Pausa|Pause|Pause|Pristabdyti|Keskeytä
+paused|Paused|På pause|Pausad|På pause|Pause|Pristabdyta|Keskeytetty
+resume|Resume|Fortsæt|Fortsätt|Fortsett|Hald fram|Tęsti|Jatka
+stop|Stop|Stop|Stoppa|Stopp|Stopp|Stabdyti|Lopeta
+idle|Ready|Klar|Redo|Klar|Klar|Paruošta|Valmis
+processing|Processing…|Behandler…|Bearbetar…|Behandler…|Handsamar…|Apdorojama…|Käsitellään…
+loading|Loading…|Indlæser…|Laddar…|Laster inn…|Lastar inn…|Įkeliama…|Ladataan…
+waiting|Waiting for microphone…|Venter på mikrofon…|Väntar på mikrofon…|Venter på mikrofon…|Ventar på mikrofon…|Laukiama mikrofono…|Odotetaan mikrofonia…
+listening|Listening…|Lytter…|Lyssnar…|Lytter…|Lyttar…|Klausomasi…|Kuunnellaan…
+microphone|Microphone|Mikrofon|Mikrofon|Mikrofon|Mikrofon|Mikrofonas|Mikrofoni
+defaultMic|Default microphone|Standardmikrofon|Standardmikrofon|Standardmikrofon|Standardmikrofon|Numatytasis mikrofonas|Oletusmikrofoni
+play|Play|Afspil|Spela|Spill av|Spel av|Leisti|Toista
+seek|Seek|Gå til|Spola|Spol|Spol|Pereiti|Siirry
+audio|Audio|Lyd|Ljud|Lyd|Lyd|Garsas|Ääni
+download|Download|Hent|Hämta|Last ned|Last ned|Atsisiųsti|Lataa
+install|Install app|Installer app|Installera app|Installer app|Installer app|Įdiegti programą|Asenna sovellus
+theme|Appearance|Udseende|Utseende|Utseende|Utsjånad|Išvaizda|Ulkoasu
+light|Light|Lys|Ljust|Lys|Lys|Šviesi|Vaalea
+dark|Dark|Mørk|Mörkt|Mørk|Mørk|Tamsi|Tumma
+system|System|System|System|System|System|Sistema|Järjestelmä

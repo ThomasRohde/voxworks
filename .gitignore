@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.scratch/
+artifacts/
+playwright-report/
+test-results/
+public/engine/
+public/models/
+*.tsbuildinfo
+*.tgz
+.codex/
+bin/voxworks.mjs
+bin/provider-host.mjs
+output/playwright/
+/PROGRESS.md

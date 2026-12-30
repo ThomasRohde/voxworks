@@ -1,0 +1,10 @@
+quoteGuide|Find Danish and English phrases worth checking. These matches include questions and negations. Select exact excerpts for a new note. Check figures against the audio when available.|Find danske og engelske formuleringer, der bør tjekkes. Fundene indeholder også spørgsmål og negationer. Vælg ordrette uddrag til en ny note. Kontrollér tal i lydoptagelsen, hvis den findes.|Hitta danska och engelska fraser att granska. Även frågor och negationer ingår. Välj ordagranna utdrag till en ny anteckning. Kontrollera siffrorna i ljudet när det finns.|Finn danske og engelske fraser som bør sjekkes. Treff kan være spørsmål og negasjoner. Velg ordrette utdrag til et nytt notat. Sjekk tall mot lyd når det er mulig.|Finn danske og engelske frasar som bør sjekkast. Treffa kan vere spørsmål og nektingar. Vel ordrette utdrag til eit nytt notat. Sjekk tal mot lyd om mogleg.|Raskite tikrintinas danų ir anglų kalbų frazes. Įtraukiami klausimai ir neiginiai. Pasirinkite tikslias ištraukas naujam užrašui. Jei galima, patikrinkite skaičius pagal įrašą.|Etsi tarkistettavia tanskan- ja englanninkielisiä ilmauksia. Mukana on kysymyksiä ja kieltoja. Valitse sanatarkat otteet uuteen muistiinpanoon. Tarkista luvut äänitteestä, jos se on saatavilla.
+cue_figures|Figures|Tal og beløb|Siffror|Tall og beløp|Tal og beløp|Skaičiai|Luvut
+cue_actions|Follow-ups|Opfølgning|Uppföljning|Oppfølging|Oppfølging|Tolesni veiksmai|Jatkotoimet
+cue_decisions|Decision cues|Beslutningsord|Beslutsord|Beslutningsord|Vedtakssignal|Sprendimų požymiai|Päätössanat
+cue_risks|Risks|Risici|Risker|Risikoer|Risikoar|Rizika|Riskit
+cue_questions|Questions|Spørgsmål|Frågor|Spørsmål|Spørsmål|Klausimai|Kysymykset
+cue_selected|Selected|Valgt|Valda|Valgt|Valde|Pasirinkta|Valitut
+meetingNote|Meeting excerpts|Mødeuddrag|Mötesutdrag|Møteutdrag|Møteutdrag|Susitikimo ištraukos|Otteet kokouksesta
+moreQuotes|Show more|Vis flere|Visa fler|Vis flere|Vis fleire|Rodyti daugiau|Näytä lisää
+makeNote|Create note|Opret note|Skapa anteckning|Opprett notat|Opprett notat|Sukurti užrašą|Luo muistiinpano

@@ -1,0 +1,48 @@
+{
+  "common": [
+    "API", "Kubernetes", "DevOps", "Azure", "OAuth", "GitHub", "ServiceNow",
+    "CI/CD", "SAML", "IAM", "MFA", "SSO", "HTTPS", "TLS", "DNS", "VPN",
+    "SQL", "JSON", "XML", "REST", "GraphQL", "OIDC", "RBAC", "PKI", "HSM",
+    "SIEM", "SOC", "EDR", "CVE", "DDoS", "GDPR", "NIS2", "SLA", "RTO", "RPO",
+    "UAT", "SaaS", "PaaS", "IaaS", "AWS", "AKS", "VMware", "OpenShift",
+    "Terraform", "Ansible", "Docker", "Kafka", "PostgreSQL", "Snowflake",
+    "Databricks", "Jira", "Confluence", "SharePoint", "OneDrive", "Microsoft Teams",
+    "Microsoft 365", "Microsoft Entra ID", "Active Directory", "Power BI", "Power Platform",
+    "Azure DevOps", "Azure Functions", "GitLab", "GitHub Actions", "Spring Boot",
+    "JavaScript", "TypeScript", "Python", "Linux", "Windows Server", "COBOL",
+    "mainframe", "microservices", "zero trust", "penetration test", "rollback",
+    "failover", "data governance", "data lineage", "machine learning", "Copilot"
+  ],
+  "da": [
+    ["adgangsstyring", "adgangs styring"], ["informationssikkerhed", "informations sikkerhed"],
+    ["databeskyttelse", "data beskyttelse"], ["cybersikkerhed", "cyber sikkerhed"],
+    ["brugerrettigheder", "bruger rettigheder"], ["it-arkitektur", "it arkitektur"],
+    ["it-sikkerhed", "it sikkerhed"], ["it-drift", "it drift"],
+    ["driftsforstyrrelse", "drifts forstyrrelse"], ["systemintegration", "system integration"],
+    ["dataansvarlig", "data ansvarlig"], ["databehandleraftale", "databehandler aftale"],
+    ["sårbarhedsscanning", "sårbarheds scanning"], ["ændringsstyring", "ændrings styring"],
+    ["beredskabsplan", "beredskabs plan"], ["løsningsarkitektur", "løsnings arkitektur"],
+    "løsningsarkitekt", "virksomhedsarkitektur", "identitetsstyring", "funktionsadskillelse",
+    "flerfaktorgodkendelse", "sikkerhedshændelse", "hændelseshåndtering", "databrud",
+    "personoplysninger", "datakvalitet", "datamodel", "masterdata", "kryptering",
+    "nøglehåndtering", "sikkerhedskopiering", "genoprettelsestid", "nødberedskab",
+    "driftsstabilitet", "tilgængelighed", "produktionsmiljø", "testmiljø", "idriftsættelse",
+    "brugeraccepttest", "udviklingsplatform", "systemejer", "systemlandskab", "teknisk gæld",
+    "outsourcing", "tredjepartsrisiko", "IKT-risiko", "digital operationel modstandsdygtighed"
+  ],
+  "en": [
+    "identity management", "privileged access", "single sign-on", "multifactor authentication",
+    "service principal", "conditional access", "role-based access control", "least privilege",
+    "segregation of duties", "cybersecurity", "threat modelling", "ransomware",
+    "vulnerability management", "incident response", "root cause analysis", "data breach",
+    "encryption", "certificate rotation", "key management", "audit trail", "disaster recovery",
+    "business continuity", "recovery time objective", "service level agreement",
+    "enterprise architecture", "solution architecture", "integration layer", "middleware",
+    "event-driven architecture", "message queue", "load balancer", "API gateway",
+    "cloud migration", "data warehouse", "data lake", "master data", "data protection",
+    "data residency", "observability", "technical debt", "source control", "code review",
+    "pull request", "continuous integration", "continuous delivery", "deployment pipeline",
+    "release management", "change advisory board", "acceptance testing", "production environment",
+    "third-party risk", "outsourcing", "digital operational resilience"
+  ]
+}

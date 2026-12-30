@@ -1,0 +1,28 @@
+{
+  "common": [
+    "KPI", "OKR", "RACI", "PMO", "ROI", "FTE", "CAPEX", "OPEX", "POC",
+    "MVP", "BPMN", "DMN", "Scrum", "Kanban", "backlog", "roadmap",
+    "sprint planning", "product owner", "business case", "go-live", "workshop"
+  ],
+  "da": [
+    ["styregruppe", "styre gruppe"], ["beslutningsgrundlag", "beslutnings grundlag"],
+    ["handlingsplan", "handlings plan"], ["opfølgningspunkt", "opfølgnings punkt"],
+    ["forretningsområde", "forretnings område"], ["forretningsgang", "forretnings gang"],
+    ["projektleder", "projekt leder"], ["milepælsplan", "milepæls plan"],
+    ["kravspecifikation", "krav specifikation"], ["konsekvensanalyse", "konsekvens analyse"],
+    "mødereferat", "dagsorden", "beslutningspunkt", "udeståender", "tovholder",
+    "ansvarsfordeling", "opfølgning", "orientering", "interessenter", "arbejdsgruppe",
+    "forankring", "prioritering", "afhængigheder", "implementeringsplan",
+    "forretningsudvikling", "ressourcebehov", "gevinstrealisering", "godkendelse",
+    "kvartalsregnskab", "tidsplan", "næste skridt", "leverancer", "forandringsledelse"
+  ],
+  "en": [
+    "steering committee", "action items", "decision log", "stakeholders", "deliverables",
+    "milestones", "dependencies", "follow-up", "sign-off", "escalation", "workstream",
+    "cross-functional", "change management", "gap analysis", "lessons learned",
+    "acceptance criteria", "retrospective", "stand-up", "scope creep", "proof of concept",
+    "target operating model", "business requirements", "implementation plan", "governance",
+    "rollout", "procurement", "accountability", "resource allocation", "capacity planning",
+    "quarterly review", "year-on-year", "outlook", "guidance", "next steps", "handover"
+  ]
+}

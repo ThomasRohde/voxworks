@@ -1,0 +1,13 @@
+{
+  "name": "voxworks-model-uralic",
+  "version": "1.0.0",
+  "description": "Finnish speech recognition pack for Voxworks Studio",
+  "license": "Apache-2.0",
+  "files": [
+    "*.wasm",
+    "*.gz",
+    "LICENSE",
+    "NOTICE.txt",
+    "silero.txt"
+  ]
+}

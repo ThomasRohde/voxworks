@@ -1,0 +1,24 @@
+sequence "How speech becomes a document"
+about "Recognition and corrections run on the device. Keeping audio is optional."
+
+input source "Mic, share or file"
+service studio "Studio"
+service worker "Speech worker"
+store disk "Local storage"
+
+source -> studio "Audio after user action"
+opt "Shared sound"
+  studio -> studio "Discard video track"
+  studio -> studio "Mix mic if selected"
+studio -> worker "16 kHz mono audio"
+opt "Automatic recognition"
+  worker -> worker "Check uncertain language"
+loop "While speaking"
+  worker -> studio "Live words on the page" async
+  worker -> studio "Stable words with times" async
+  studio -> studio "Check spellings and rules"
+  studio -> disk "Save text if enabled"
+worker -> studio "Second pass" return
+studio -> studio "Keep manual edits" focal
+opt "Keep recordings enabled"
+  studio -> disk "Local WAV"

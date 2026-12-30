@@ -1,0 +1,94 @@
+
+lens|Correction lens|Rettelsesvisning|Korrigeringsvy|Rettevisning|Rettevising|Taisymų peržiūra|Korjausnäkymä
+editor|Document text|Dokumenttekst|Dokumenttext|Dokumenttekst|Dokumenttekst|Dokumento tekstas|Asiakirjan teksti
+remember|Remember correction|Husk rettelse|Spara rättning|Husk rettelse|Hugs retting|Įsiminti taisymą|Muista korjaus
+dismiss|Dismiss|Afvis|Avvisa|Avvis|Avvis|Atmesti|Ohita
+drop|Drop audio or video here|Slip lyd eller video her|Släpp ljud eller video här|Slipp lyd eller video her|Slepp lyd eller video her|Įkelkite garso ar vaizdo failą čia|Pudota ääni- tai videotiedosto tähän
+chooseFile|Choose file|Vælg fil|Välj fil|Velg fil|Vel fil|Pasirinkti failą|Valitse tiedosto
+reattach|Reconnect original file|Tilknyt originalfil|Anslut originalfil|Koble til originalfil|Kople til originalfil|Prijungti pradinį failą|Liitä alkuperäinen tiedosto
+formats|WAV, MP3 and formats your browser can play|WAV, MP3 og formater din browser kan afspille|WAV, MP3 och format som stöds av webbläsaren|WAV, MP3 og formater nettleseren støtter|WAV, MP3 og format nettlesaren støttar|WAV, MP3 ir naršyklės palaikomi formatai|WAV, MP3 ja selaimesi tukemat muodot
+filePrivacy|Processed locally. The source file stays with you.|Behandles lokalt. Kildefilen forbliver hos dig.|Bearbetas lokalt. Källfilen stannar hos dig.|Behandles lokalt. Kildefilen blir hos deg.|Handsama lokalt. Kjelde­fila blir hos deg.|Apdorojama vietoje. Pradinis failas lieka pas jus.|Käsitellään paikallisesti. Lähdetiedosto säilyy sinulla.
+modelReady|Model ready|Model klar|Modell redo|Modell klar|Modell klar|Modelis paruoštas|Malli valmis
+getModel|Get speech model|Hent talemodel|Hämta talmodell|Hent talemodell|Hent talemodell|Gauti kalbos modelį|Hae puhemalli
+downloadAll|Download all languages|Hent alle sprog|Hämta alla språk|Last ned alle språk|Last ned alle språk|Atsisiųsti visas kalbas|Lataa kaikki kielet
+ready|Ready offline|Klar offline|Klar offline|Klar frakoblet|Klar fråkopla|Veikia neprisijungus|Valmis offline-tilaan
+corrupt|Verification failed|Kontrol mislykkedes|Kontroll misslyckades|Kontroll mislyktes|Kontroll mislukkast|Patikra nepavyko|Tarkistus epäonnistui
+missing|Not installed|Ikke installeret|Inte installerad|Ikke installert|Ikkje installert|Neįdiegta|Ei asennettu
+needed|Selected|Valgt|Vald|Valgt|Vald|Pasirinkta|Valittu
+stored|Storage used|Brugt lagerplads|Använt utrymme|Brukt lagring|Lagringsplass brukt|Naudojama vieta|Käytetty tila
+shell|Offline app|Offline-app|Offlineapp|Frakoblet app|Fråkopla app|Programėlė neprisijungus|Offline-sovellus
+removeModel|Remove this pack for all listed languages?|Fjern pakken for alle viste sprog?|Ta bort paketet för alla listade språk?|Fjerne pakken for alle språkene?|Fjerne pakken for alle språka?|Pašalinti šį paketą visoms rodomoms kalboms?|Poistetaanko paketti kaikilta luetelluilta kieliltä?
+version|Version|Version|Version|Versjon|Versjon|Versija|Versio
+getDetails|Check details|Se detaljer|Visa detaljer|Vis detaljer|Vis detaljar|Rodyti informaciją|Näytä tiedot
+modelInfo|One verified download per pack. Automatic detection uses all four packs and picks one language per recording.|Én verificeret download pr. pakke. Automatisk registrering bruger alle fire pakker og vælger ét sprog pr. optagelse.|En verifierad hämtning per paket. Automatisk identifiering använder alla fyra paket och väljer ett språk per inspelning.|Én bekreftet nedlasting per pakke. Automatisk gjenkjenning bruker alle fire og velger ett språk per opptak.|Éi stadfesta nedlasting per pakke. Automatisk attkjenning brukar alle fire og vel eitt språk per opptak.|Vienas patikrintas atsisiuntimas kiekvienam paketui. Automatiniam aptikimui reikia visų keturių paketų. Įrašui parenkama viena kalba.|Kukin paketti ladataan ja tarkistetaan kerran. Automaattinen tunnistus käyttää neljää pakettia ja valitsee yhden kielen tallennetta kohden.
+modelStorage|Browser storage may be cleared to free space.|Browseren kan rydde lageret for at frigøre plads.|Webbläsaren kan rensa lagringen för att frigöra utrymme.|Nettleseren kan slette data for å frigjøre plass.|Nettlesaren kan slette data for å frigjere plass.|Naršyklė gali išvalyti duomenis, kad atlaisvintų vietos.|Selain voi vapauttaa tilaa poistamalla tietoja.
+enough|Available|Ledig|Tillgängligt|Tilgjengelig|Tilgjengeleg|Laisva|Vapaana
+newProfile|New profile|Ny profil|Ny profil|Ny profil|Ny profil|Naujas profilis|Uusi profiili
+newDocs|For new documents|Til nye dokumenter|För nya dokument|For nye dokumenter|For nye dokument|Naujiems dokumentams|Uusille asiakirjoille
+autoHint|The document language sets the preferred Norwegian spelling.|Dokumentsproget bestemmer den norske målform.|Dokumentspråket anger norsk målform.|Dokumentspråket angir norsk målform.|Dokumentspråket avgjer norsk målform.|Dokumento kalba nustato norvegų rašybos variantą.|Asiakirjan kieli määrittää norjan kirjoitusmuodon.
+home|Open Voxworks folder|Åbn Voxworks-mappen|Öppna Voxworks-mappen|Åpne Voxworks-mappen|Opne Voxworks-mappa|Atverti „Voxworks“ aplanką|Avaa Voxworks-kansio
+notices|Licences|Licenser|Licenser|Lisenser|Lisensar|Licencijos|Lisenssit
+saveDocs|Save documents locally|Gem dokumenter lokalt|Spara dokument lokalt|Lagre dokumenter lokalt|Lagre dokument lokalt|Saugoti dokumentus įrenginyje|Tallenna asiakirjat paikallisesti
+localDocs|Reopen your work after restarting.|Åbn dit arbejde igen efter genstart.|Öppna arbetet igen efter omstart.|Åpne arbeidet igjen etter omstart.|Opne arbeidet att etter omstart.|Grįžkite prie darbo paleidę iš naujo.|Jatka työtä uudelleenkäynnistyksen jälkeen.
+sessionDocs|Documents disappear when you close or reload.|Dokumenter forsvinder, når du lukker eller genindlæser.|Dokumenten försvinner när du stänger eller laddar om.|Dokumenter forsvinner når du lukker eller laster på nytt.|Dokument forsvinn når du lukkar eller lastar på nytt.|Dokumentai dingsta uždarius arba atnaujinus puslapį.|Asiakirjat katoavat suljettaessa tai päivitettäessä.
+saveAudio|Keep recordings|Behold optagelser|Behåll inspelningar|Behold opptak|Ta vare på opptak|Saugoti įrašus|Säilytä tallenteet
+audioHint|Store the selected audio locally for playback and WAV download.|Gem lyden fra den valgte kilde lokalt til afspilning og download som WAV.|Spara valt ljud lokalt för uppspelning och hämtning som WAV.|Lagre valgt lyd lokalt for avspilling og nedlasting som WAV.|Lagre vald lyd lokalt for avspeling og nedlasting som WAV.|Pasirinktą garsą saugoti įrenginyje perklausai ir WAV failui atsisiųsti.|Tallenna valittu ääni laitteelle kuuntelua ja WAV-latausta varten.
+deleteSaved|Remove saved documents, their rules and recordings from storage? Text stays open until reload. Export first to keep a copy.|Fjern gemte dokumenter, deres regler og optagelser fra lageret? Teksten forbliver åben indtil genindlæsning. Eksportér først for at beholde en kopi.|Ta bort sparade dokument, deras regler och inspelningar? Texten finns kvar tills sidan laddas om. Exportera först för en kopia.|Fjerne lagrede dokumenter, reglene deres og opptak? Teksten er åpen til siden lastes på nytt. Eksporter først for en kopi.|Fjerne lagra dokument, reglane deira og opptak? Teksten står til sida blir lasta på nytt. Eksporter først for ein kopi.|Pašalinti išsaugotus dokumentus, jų taisykles ir įrašus? Tekstas liks iki puslapio atnaujinimo. Norėdami kopijos, pirma eksportuokite.|Poistetaanko tallennetut asiakirjat, niiden säännöt ja tallenteet? Teksti säilyy sivun päivitykseen asti. Vie ensin kopio.
+deleteAudio|Remove all saved recordings? Text will be kept.|Fjern alle gemte optagelser? Teksten bevares.|Ta bort alla sparade inspelningar? Texten behålls.|Fjerne alle lagrede opptak? Teksten beholdes.|Fjerne alle lagra opptak? Teksten blir verande.|Pašalinti visus įrašus? Tekstas išliks.|Poistetaanko kaikki tallenteet? Teksti säilyy.
+offlineMode|Offline mode|Offlinetilstand|Offlineläge|Frakoblet modus|Fråkopla modus|Darbas neprisijungus|Offline-tila
+forced|Locked by the launcher|Låst ved start|Låst vid start|Låst ved oppstart|Låst ved oppstart|Užrakinta paleidžiant|Lukittu käynnistettäessä
+offlineHint|Blocks model downloads and Copilot.|Blokerer modelhentning og Copilot.|Blockerar hämtning av modeller och Copilot.|Blokkerer modellnedlasting og Copilot.|Blokkerer modellnedlasting og Copilot.|Blokuoja modelių atsisiuntimą ir „Copilot“.|Estää mallien lataukset ja Copilotin.
+privacyHint|Speech runs on your CPU. Files and captured audio stay on your device.|Tale behandles på din CPU. Filer og optaget lyd bliver på enheden.|Tal bearbetas av din processor. Filer och inspelat ljud stannar på enheten.|Tale behandles på din CPU. Filer og opptak blir på enheten.|Tale blir handsama på din CPU. Filer og opptak blir på eininga.|Kalba apdorojama jūsų procesoriumi. Failai ir įrašytas garsas lieka įrenginyje.|Puhe käsitellään suorittimellasi. Tiedostot ja tallennettu ääni pysyvät laitteessasi.
+onRequest|On request only|Kun efter anmodning|Endast på begäran|Kun på forespørsel|Berre på førespurnad|Tik paprašius|Vain pyynnöstä
+noAuto|No automatic sharing|Ingen automatisk deling|Ingen automatisk delning|Ingen automatisk deling|Inga automatisk deling|Automatiškai nesidalijama|Ei automaattista jakamista
+observed|Requests this session|Anmodninger i denne session|Anrop under sessionen|Forespørsler i økten|Førespurnader i økta|Šio seanso užklausos|Istunnon pyynnöt
+requestHint|App actions only. Browser updates, npm and SDK traffic are outside this count.|Kun apphandlinger. Browseropdateringer, npm og SDK-trafik tælles ikke.|Endast appåtgärder. Webbläsaruppdateringar, npm och SDK-trafik ingår inte.|Bare apphandlinger. Nettleseroppdateringer, npm og SDK-trafikk er utelatt.|Berre apphandlingar. Nettlesaroppdateringar, npm og SDK-trafikk er utelatne.|Tik programos veiksmai. Naršyklės naujiniai, npm ir SDK srautas neįtraukti.|Vain sovelluksen toimet. Selaimen päivitykset sekä npm- ja SDK-liikenne eivät sisälly lukuun.
+transfer|Import and export|Import og eksport|Importera och exportera|Import og eksport|Import og eksport|Importas ir eksportas|Tuo ja vie
+allData|All studio data|Alle studiedata|Alla studiodata|Alle studiodata|Alle studiodata|Visi studijos duomenys|Kaikki studion tiedot
+transferHint|JSON includes originals and edits for exported documents. No audio, models or credentials.|JSON indeholder originaler og ændringer for eksporterede dokumenter. Ingen lyd, modeller eller loginoplysninger.|JSON innehåller original och ändringar för exporterade dokument. Inget ljud, modeller eller inloggningar.|JSON inkluderer originaler og endringer i eksporterte dokumenter. Ingen lyd, modeller eller innlogging.|JSON inneheld originalar og endringar i eksporterte dokument. Ingen lyd, modellar eller innlogging.|JSON apima eksportuotų dokumentų originalus ir taisymus. Be garso, modelių ar prisijungimo duomenų.|JSON sisältää vietyjen asiakirjojen alkuperäiset versiot ja muutokset. Ei ääntä, malleja tai tunnuksia.
+mergeHint|Add items and apply included preferences. Keep local retention and access settings.|Tilføj elementer og anvend medfølgende indstillinger. Behold lokale indstillinger for opbevaring og adgang.|Lägg till objekt och tillämpa inställningar. Behåll lokal lagring och åtkomst.|Legg til elementer og bruk innstillingene. Behold lokal lagring og tilgang.|Legg til element og bruk innstillingane. Behald lokal lagring og tilgang.|Pridėti elementus ir pritaikyti nuostatas. Palikti saugojimo ir prieigos nustatymus.|Lisää kohteet ja käytä asetuksia. Säilytä paikalliset säilytys- ja käyttöoikeusasetukset.
+merge|Import now|Importér nu|Importera nu|Importer nå|Importer no|Importuoti dabar|Tuo nyt
+imported|Import complete|Import fuldført|Import klar|Import fullført|Import fullført|Importuota|Tuonti valmis
+format|Format|Format|Format|Format|Format|Formatas|Muoto
+timestamps|Include timestamps|Medtag tidskoder|Inkludera tidskoder|Ta med tidskoder|Ta med tidskodar|Įtraukti laiko žymas|Lisää aikaleimat
+history|Rule history|Regelhistorik|Regelhistorik|Regelhistorikk|Regelhistorikk|Taisyklių istorija|Sääntöhistoria
+clearHistory|Clear history|Ryd historik|Rensa historik|Tøm historikk|Tøm historikk|Išvalyti istoriją|Tyhjennä historia
+rules|Rules|Regler|Regler|Regler|Reglar|Taisyklės|Säännöt
+category|Category|Kategori|Kategori|Kategori|Kategori|Kategorija|Luokka
+scope|Scope|Omfang|Omfattning|Omfang|Omfang|Taikymo sritis|Laajuus
+thisDoc|This document only|Kun dette dokument|Endast detta dokument|Kun dette dokumentet|Berre dette dokumentet|Tik šiam dokumentui|Vain tämä asiakirja
+global|Global|Global|Global|Global|Global|Visur|Kaikkialla
+editRule|Edit rule|Rediger regel|Redigera regel|Rediger regel|Rediger regel|Keisti taisyklę|Muokkaa sääntöä
+newRule|New rule|Ny regel|Ny regel|Ny regel|Ny regel|Nauja taisyklė|Uusi sääntö
+heard|Recognised|Genkendt|Identifierat|Gjenkjent|Attkjent|Atpažinta|Tunnistettu
+preferred|Preferred spelling|Ønsket stavemåde|Önskad stavning|Ønsket skrivemåte|Ønskt skrivemåte|Pageidaujama rašyba|Haluttu kirjoitusasu
+correction|Correction|Rettelse|Rättning|Rettelse|Retting|Taisymas|Korjaus
+conflictRule|Also maps to|Rettes også til|Ändras även till|Endres også til|Blir òg endra til|Taip pat keičiama į|Muutetaan myös muotoon
+testRule|Test a phrase|Test en frase|Testa en fras|Test en frase|Test ein frase|Išbandyti frazę|Testaa lausetta
+testHint|Enter text to preview your rules…|Skriv tekst for at se dine regler i brug…|Skriv text för att testa regler…|Skriv tekst for å se reglene i bruk…|Skriv tekst for å sjå reglane i bruk…|Įrašykite tekstą taisyklėms išbandyti…|Kirjoita tekstiä testataksesi sääntöjä…
+ruleSaved|Rule saved|Regel gemt|Regel sparad|Regel lagret|Regel lagra|Taisyklė išsaugota|Sääntö tallennettu
+allLanguages|All languages|Alle sprog|Alla språk|Alle språk|Alle språk|Visos kalbos|Kaikki kielet
+lexEmpty|How should it be written?|Hvordan skal det skrives?|Hur ska det skrivas?|Hvordan skal det skrives?|Korleis skal det skrivast?|Kaip tai užrašyti?|Miten se kirjoitetaan?
+lexHint|Teach Voxworks the names and terms you use. Start with an example or add your own.|Lær Voxworks dine navne og fagudtryk. Vælg et eksempel, eller tilføj dit eget.|Lär Voxworks namn och termer. Välj ett exempel eller lägg till ett eget.|Lær Voxworks navn og uttrykk. Velg et eksempel eller legg til ditt eget.|Lær Voxworks namn og uttrykk. Vel eit døme eller legg til ditt eige.|Išmokykite „Voxworks“ savo terminų. Pradėkite nuo pavyzdžio arba pridėkite savo.|Opeta Voxworksille käyttämäsi nimet ja termit. Valitse esimerkki tai lisää oma.
+uses|Uses|Brug|Träffar|Treff|Treff|Kartai|Käytöt
+section|Section|Afsnit|Avsnitt|Del|Del|Dalis|Osio
+sections|sections|afsnit|avsnitt|deler|delar|dalys|osiota
+original|Original recognition|Oprindelig genkendelse|Ursprunglig tolkning|Opprinnelig gjenkjenning|Opphavleg attkjenning|Pradinis atpažinimas|Alkuperäinen tunnistus
+corrections|Applied corrections|Anvendte rettelser|Tillämpade rättningar|Brukte rettelser|Brukte rettingar|Pritaikyti taisymai|Käytetyt korjaukset
+manual|Your edits|Dine ændringer|Dina ändringar|Dine endringer|Endringane dine|Jūsų pakeitimai|Omat muutokset
+missingRule|Rule removed|Regel fjernet|Regel borttagen|Regel fjernet|Regel fjerna|Taisyklė pašalinta|Sääntö poistettu
+reverse|Revert|Tilbagefør|Återställ|Tilbakestill|Tilbakestill|Atšaukti|Palauta
+restoreOriginal|Restore original|Gendan original|Återställ original|Gjenopprett original|Gjenopprett original|Atkurti originalą|Palauta alkuperäinen
+newTemplate|New template|Ny skabelon|Ny mall|Ny mal|Ny mal|Naujas šablonas|Uusi malli
+onePerLine|One prompt per line|Ét spørgsmål pr. linje|En fråga per rad|Ett spørsmål per linje|Eitt spørsmål per linje|Vienas klausimas eilutėje|Yksi kysymys riville
+chooseTemplate|Choose a template|Vælg en skabelon|Välj en mall|Velg en mal|Vel ein mal|Pasirinkite šabloną|Valitse malli
+up|Move up|Flyt op|Flytta upp|Flytt opp|Flytt opp|Perkelti aukštyn|Siirrä ylös
+down|Move down|Flyt ned|Flytta ned|Flytt ned|Flytt ned|Perkelti žemyn|Siirrä alas
+builtInInfo|All six languages are built in. Automatic detection selects one language per recording. Disabling a pack only affects this home.|Alle seks sprog er indbygget. Automatisk registrering vælger ét sprog pr. optagelse. Deaktivering gælder kun denne mappe.|Alla sex språk ingår. Automatisk identifiering väljer ett språk per inspelning. Inaktivering gäller bara den här mappen.|Alle seks språk er inkludert. Automatisk gjenkjenning velger ett språk per opptak. Deaktivering gjelder kun denne mappen.|Alle seks språk er med. Automatisk attkjenning vel eitt språk per opptak. Deaktivering gjeld berre denne mappa.|Visos šešios kalbos įtrauktos. Vienam įrašui parenkama viena kalba. Išjungimas taikomas tik šiam aplankui.|Kaikki kuusi kieltä sisältyvät. Automaattinen tunnistus valitsee yhden kielen tallennetta kohden. Käytöstä poisto koskee vain tätä kansiota.
+managedNpm|Built in via npm|Indbygget via npm|Ingår via npm|Inkludert via npm|Inkludert via npm|Įtraukta per npm|Sisältyy npm-paketteihin
+deactivate|Disable|Deaktiver|Inaktivera|Deaktiver|Slå av|Išjungti|Poista käytöstä
+activate|Enable|Aktiver|Aktivera|Aktiver|Slå på|Įjungti|Ota käyttöön
+enableAll|Enable all|Aktiver alle|Aktivera alla|Aktiver alle|Slå på alle|Įjungti visus|Ota kaikki käyttöön
+disablePack|Disable all languages in this pack? You can enable them offline.|Deaktiver alle sprog i pakken? De kan aktiveres offline.|Inaktivera alla språk i paketet? De kan aktiveras offline.|Deaktivere alle språk i pakken? De kan aktiveres frakoblet.|Slå av alle språka i pakken? Dei kan slåast på utan nett.|Išjungti visas paketo kalbas? Jas galėsite įjungti neprisijungę.|Poistetaanko kaikki paketin kielet käytöstä? Voit ottaa ne käyttöön offline-tilassa.
+useHint|Use as a speech hint|Brug som talehint|Använd som talledtråd|Bruk som talehint|Bruk som talehint|Naudoti kaip atpažinimo užuominą|Käytä tunnistusvihjeenä
+useHintDetail|Suggest the preferred term to the local recogniser. Up to 100 characters.|Foreslå termen til lokal genkendelse. Højst 100 tegn.|Föreslå termen för lokal igenkänning. Högst 100 tecken.|Foreslå termen for lokal gjenkjenning. Høyst 100 tegn.|Føreslå termen for lokal attkjenning. Høgst 100 teikn.|Siūlyti terminą vietiniam atpažintuvui. Iki 100 ženklų.|Ehdota termiä paikalliselle tunnistimelle. Enintään 100 merkkiä.

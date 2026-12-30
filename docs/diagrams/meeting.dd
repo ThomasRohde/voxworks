@@ -1,0 +1,23 @@
+sequence "A bilingual meeting on one laptop"
+about "The bank controls recording policy. The person taking notes chooses the sources, terms and excerpts."
+
+input chair "Note taker"
+service studio "Studio"
+service speech "Local speech"
+store home "Device"
+
+opt "Before the meeting"
+  chair -> studio "Paste a short agenda"
+  studio -> chair "Suggest terms locally" return
+  chair -> studio "Pin up to 12 terms"
+chair -> studio "Record in DA + EN" focal
+studio -> speech "Chosen sound and terms"
+loop "As speakers take turns"
+  speech -> speech "Check for DA or EN"
+  speech -> studio "Live words and times" async
+  studio -> home "Save if enabled"
+studio -> chair "Show excerpts to check" return
+opt "Source audio available"
+  chair -> studio "Replay a figure"
+chair -> studio "Choose exact sentences"
+studio -> home "New note if saving is on"

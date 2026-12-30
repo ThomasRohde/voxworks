@@ -1,0 +1,65 @@
+import { build } from 'esbuild'
+import { readFile, readdir, writeFile, chmod } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { join } from 'node:path'
+import { assemble } from './assets.mjs'
+
+await assemble('dist')
+
+const notices = [
+  'Voxworks Studio • redistributed runtime components',
+  'Speech recognition uses unmodified tinyasr v10 and associated model packs from dkaraush/tinyasr. Voxworks provides a separate TypeScript host, worker and interface.',
+  await readFile('packages/voxworks-engine/NOTICE.txt', 'utf8'),
+  await readFile('public/notices/tinyasr.txt', 'utf8'),
+  await readFile('public/notices/silero.txt', 'utf8'),
+  await readFile('public/notices/soundcheck.txt', 'utf8'),
+]
+for (const name of [
+  'react',
+  'react-dom',
+  'scheduler',
+  'diff',
+  'lucide-react',
+  'zod',
+  '@fontsource/ibm-plex-mono',
+  '@fontsource-variable/ibm-plex-sans',
+  '@fontsource-variable/source-serif-4',
+]) {
+  const dir = join('node_modules', name)
+  const { version } = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+  notices.push(name + ' ' + version + '\n' + (await readFile(join(dir, 'LICENSE'), 'utf8')))
+}
+await writeFile('dist/notices/NOTICE.txt', notices.join('\n\n'))
+
+const files = (await readdir('dist', { recursive: true, withFileTypes: true })).filter((f) => f.isFile())
+const shell = files
+  .map((f) => join(f.parentPath, f.name).replaceAll('\\', '/').slice('dist/'.length))
+  .filter((f) => !f.startsWith('models/') && f !== 'sw.js')
+  .sort()
+const digest = createHash('sha256')
+const worker = await readFile('scripts/service-worker.js', 'utf8')
+digest.update(worker)
+for (const name of shell) digest.update(name).update(await readFile('dist/' + name))
+await writeFile(
+  'dist/sw.js',
+  worker.replace('__HASH__', digest.digest('hex').slice(0, 16)).replace('__SHELL__', JSON.stringify(shell)),
+)
+await build({
+  entryPoints: ['cli/index.ts'],
+  bundle: true,
+  format: 'esm',
+  target: 'node22',
+  platform: 'node',
+  outfile: 'bin/voxworks.mjs',
+  banner: { js: '#!/usr/bin/env node' },
+  legalComments: 'eof',
+})
+await chmod('bin/voxworks.mjs', 0o755)
+await build({
+  entryPoints: ['cli/provider-host.ts'],
+  bundle: true,
+  format: 'esm',
+  target: 'node22',
+  platform: 'node',
+  outfile: 'bin/provider-host.mjs',
+})

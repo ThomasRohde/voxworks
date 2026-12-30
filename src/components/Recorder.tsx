@@ -1,0 +1,370 @@
+import { useEffect, useState } from 'react'
+import {
+  Check,
+  Mic,
+  Pause,
+  Play,
+  Square,
+  AudioLines,
+  MicOff,
+  MonitorSpeaker,
+  SlidersHorizontal,
+  Globe2,
+  LoaderCircle,
+  Download,
+  ChevronDown,
+} from 'lucide-react'
+import { activeProfile, clock, type Doc } from '../../shared/schema.ts'
+import { languages, type Choice } from '../../shared/languages.ts'
+import { useText } from '../i18n.ts'
+import { useStudio, panel, updateProfile, display } from '../store.ts'
+import {
+  cancel,
+  pause,
+  start,
+  stop,
+  useMeter,
+  downloadBytes,
+  muteMic,
+  needed,
+  holdLanguage,
+} from '../speech/controller.ts'
+import { signalFloor } from '../speech/level.ts'
+import { canShareAudio, type AudioInput } from '../speech/media.ts'
+import { IconButton, Language, Picker, size } from './ui.tsx'
+import { loopback } from '../platform/service.ts'
+
+export function Recognition({ disabled = false }: { disabled?: boolean }) {
+  const t = useText()
+  const { data } = useStudio()
+  return (
+    <Language<Choice>
+      label={t('recognition')}
+      disabled={disabled}
+      compact
+      auto
+      value={activeProfile(data).recognition}
+      change={(recognition) => updateProfile({ recognition })}
+    />
+  )
+}
+export function MicSelect({ disabled = false, activeLabel }: { disabled?: boolean; activeLabel?: string }) {
+  const t = useText()
+  const { data } = useStudio()
+  const { microphone } = activeProfile(data)
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
+  useEffect(() => {
+    const refresh = () =>
+      navigator.mediaDevices
+        ?.enumerateDevices()
+        .then((list) => setDevices(list.filter((d) => d.kind === 'audioinput' && d.deviceId)))
+        .catch(() => {})
+    refresh()
+    navigator.mediaDevices?.addEventListener('devicechange', refresh)
+    return () => navigator.mediaDevices?.removeEventListener('devicechange', refresh)
+  }, [disabled])
+  const options = [
+    {
+      value: '',
+      name:
+        (!microphone && activeLabel) ||
+        devices.find((d) => d.deviceId === 'default')?.label ||
+        t('defaultMic'),
+    },
+    ...devices
+      .filter((d) => d.deviceId !== 'default')
+      .map((d, i) => ({ value: d.deviceId, name: d.label || t('microphone') + ' ' + (i + 1) })),
+  ]
+  if (microphone && !options.some((o) => o.value === microphone))
+    options.push({ value: microphone, name: t('deviceMissing') })
+  return (
+    <Picker
+      compact
+      disabled={disabled}
+      label={t('microphone')}
+      title={activeLabel || options.find((o) => o.value === microphone)?.name}
+      value={microphone}
+      options={options}
+      change={(microphone) => updateProfile({ microphone })}
+    />
+  )
+}
+export function CaptureMode({ compact = false }: { compact?: boolean }) {
+  const { busy, voiceFocus, audioInput } = useStudio()
+  const t = useText()
+  return (
+    <Picker
+      compact={compact}
+      disabled={busy}
+      label={t('micMode')}
+      title={t('micModeHint')}
+      value={(voiceFocus ?? audioInput === 'both') ? 'focus' : 'room'}
+      options={[
+        { value: 'room', name: t('roomAudio') },
+        { value: 'focus', name: t('voiceFocus') },
+      ]}
+      change={(v) => display({ voiceFocus: v === 'focus' })}
+    />
+  )
+}
+export function InputSelect({ compact = false }: { compact?: boolean }) {
+  const { busy, audioInput } = useStudio()
+  const t = useText()
+  return (
+    <Picker<AudioInput>
+      compact={compact}
+      disabled={busy}
+      label={t('audioInput')}
+      value={audioInput}
+      options={[
+        { value: 'mic', name: t('microphone') },
+        { value: 'system', name: t('systemAudio') },
+        { value: 'both', name: t('combinedAudio') },
+      ]}
+      change={(v) => display({ audioInput: v })}
+    />
+  )
+}
+function ShareGuide() {
+  const t = useText()
+  const { audioInput, data } = useStudio()
+  const keeping = data.settings.saveAudio && data.settings.saveDocuments
+  if (!canShareAudio())
+    return (
+      <div className="share-guide" role="status">
+        {t('shareUnsupported')}
+      </div>
+    )
+  return (
+    <div className="share-guide" role="note">
+      <MonitorSpeaker />
+      <div>
+        <p>{t('shareHow')}</p>
+        <p>
+          {t('shareConsent')} {audioInput === 'both' && t('independentMic')}
+        </p>
+      </div>
+      <button className="link" onClick={() => panel('settings')} title={t('saveAudio')}>
+        <SlidersHorizontal />
+        {t(keeping ? 'transcriptAudio' : 'transcriptOnly')}
+      </button>
+    </div>
+  )
+}
+function InputLevel({ label, peak }: { label: string; peak: number }) {
+  const value = Math.max(0, Math.min(1, (80 + 20 * Math.log10(peak || 1e-6)) / 70))
+  return (
+    <span className="input-level">
+      {label}
+      <span aria-hidden="true">
+        <i style={{ transform: 'scaleX(' + value + ')' }} />
+      </span>
+    </span>
+  )
+}
+export function Recorder({ doc }: { doc: Doc }) {
+  const t = useText()
+  const { busy, models, data, modelsChecked, audioInput, bilingual } = useStudio()
+  const profile = activeProfile(data)
+  const {
+    phase,
+    seconds,
+    levels,
+    partial,
+    hasWords,
+    lastSound,
+    micLabel,
+    lang,
+    probability,
+    progress,
+    sharing,
+    micMuted,
+    inputs,
+    surface,
+    lock,
+  } = useMeter()
+  const recording = phase === 'recording' || phase === 'paused'
+  const share = audioInput !== 'mic'
+  const both = audioInput === 'both'
+  const sourceName = t(
+    surface === 'browser' ? 'tabAudio' : surface === 'window' ? 'windowAudio' : 'systemAudio',
+  )
+  const stateLabel = t(sharing ? 'shareWaiting' : phase)
+  const pair = !!bilingual && doc.kind === 'dictate'
+  const ready = needed(profile.recognition, models, pair).length === 0
+  const bytes = modelsChecked ? downloadBytes(profile.recognition, models, pair) : 0
+  const loading = phase === 'download'
+  const label =
+    phase === 'idle' ? (bytes ? 'download' : 'record') : phase === 'waiting' || loading ? 'cancel' : 'stop'
+  const action = label === 'download' ? t('getModel') + ' · ' + size(bytes) : t(label)
+  const elapsed = busy ? seconds : doc.sections[doc.index].duration
+  function feedback() {
+    if (partial) return 'provisional'
+    if (!lastSound && !hasWords && seconds >= 2.4) return share ? 'sharedNoInput' : 'noInput'
+    if (!lang && lastSound && seconds < 5) return 'identifying'
+    if (!hasWords && seconds >= 2.4) return 'waitingSpeech'
+    return 'listening'
+  }
+  return (
+    <section className="transport" aria-label={t('record')}>
+      {share && !busy && <ShareGuide />}
+      {busy && (
+        <div className="live" aria-live="polite">
+          <div>
+            <i className={phase === 'recording' ? 'pulse' : ''} />
+            {stateLabel}
+            {loading
+              ? ' ' + Math.round(progress * 100) + '%'
+              : recording && (
+                  <span
+                    title={
+                      probability ? t('recognition') + ' · ' + Math.round(probability * 100) + '%' : undefined
+                    }
+                  >
+                    · {lang ? languages[lang].name : t('auto')}
+                  </span>
+                )}
+          </div>
+          {loading && <progress aria-label={t('download')} max={1} value={progress} />}
+          {phase === 'recording' && <p>{t(feedback())}</p>}
+        </div>
+      )}
+      <div className={'deck ' + phase}>
+        <div className="transport-left">
+          <button
+            className="record"
+            aria-label={action}
+            title={action + ' · Ctrl+Shift+R'}
+            disabled={
+              phase === 'processing' || (!loopback && !modelsChecked) || (!busy && share && !canShareAudio())
+            }
+            onClick={() => (phase === 'idle' ? start(doc) : label === 'cancel' ? cancel() : stop())}
+          >
+            {phase === 'processing' ? (
+              <LoaderCircle className="spin" />
+            ) : label === 'download' ? (
+              <Download />
+            ) : phase === 'idle' && audioInput === 'system' ? (
+              <MonitorSpeaker strokeWidth={2.2} />
+            ) : phase === 'idle' ? (
+              <Mic strokeWidth={2.2} />
+            ) : (
+              <Square fill="currentColor" size={18} />
+            )}
+          </button>
+          {recording ? (
+            <IconButton
+              className="deck-pause"
+              label={t(phase === 'paused' ? 'resume' : 'pause')}
+              onClick={pause}
+            >
+              {phase === 'paused' ? <Play /> : <Pause />}
+            </IconButton>
+          ) : (
+            <span className="record-label">
+              {phase === 'idle' || loading || phase === 'waiting' ? t(label) : stateLabel}
+            </span>
+          )}
+        </div>
+        <div className="tape">
+          <time>{clock(elapsed)}</time>
+          <div className="led" aria-hidden="true">
+            {Array.from({ length: 80 }, (_, i) => {
+              const peak = levels[levels.length - 80 + i] || 0
+              return (
+                <i
+                  key={i}
+                  style={{ height: Math.max(3, Math.min(38, (80 + 20 * Math.log10(peak || 1e-6)) * 0.51)) }}
+                  data-lit={peak > signalFloor}
+                />
+              )
+            })}
+          </div>
+        </div>
+        {pair ? (
+          <div className="input-language pair-language">
+            {recording ? (
+              <div className="language-lock" role="group" aria-label={t('recognition')}>
+                {(
+                  [
+                    ['auto', 'autoShort', t('autoShort')],
+                    ['da-DK', 'lockDanish', 'DA'],
+                    ['en-GB', 'lockEnglish', 'EN'],
+                  ] as const
+                ).map(([v, label, text]) => (
+                  <button
+                    key={v}
+                    title={t(label)}
+                    aria-label={t(label)}
+                    aria-pressed={lock === v}
+                    onClick={() => holdLanguage(v)}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button
+                className="change-pair"
+                disabled={busy}
+                onClick={() => panel('vocabulary')}
+                title={t('bilingual')}
+              >
+                <Globe2 />
+                <span>DA + EN</span>
+                <ChevronDown />
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="input-language">
+            <Globe2 />
+            <Recognition disabled={busy} />
+          </div>
+        )}
+      </div>
+      <div className={'deck-base' + (both && recording ? ' mixing' : '')}>
+        <div className="inline source-controls">
+          <div className="input-choice">
+            {share ? <MonitorSpeaker /> : <AudioLines />}
+            <InputSelect compact />
+          </div>
+          {both && recording ? (
+            <div className="mix-controls">
+              <InputLevel label={sourceName} peak={inputs.system} />
+              <button
+                className={'mic-toggle' + (micMuted ? ' muted' : '')}
+                onClick={muteMic}
+                aria-pressed={micMuted}
+                aria-label={t(micMuted ? 'localUnmute' : 'localMute')}
+                title={t('independentMic')}
+              >
+                {micMuted ? <MicOff /> : <Mic />}
+                <InputLevel
+                  label={t(micMuted ? 'micMuted' : 'microphone')}
+                  peak={micMuted ? 0 : inputs.mic}
+                />
+              </button>
+            </div>
+          ) : audioInput !== 'system' ? (
+            <>
+              <span className="divider" />
+              <MicSelect disabled={busy} activeLabel={micLabel} />
+              <span className="divider" />
+              <CaptureMode compact />
+            </>
+          ) : (
+            recording && <span className="shared-name">{sourceName}</span>
+          )}
+        </div>
+        <button className="link" disabled={busy} onClick={() => panel('models')}>
+          {!modelsChecked ? <LoaderCircle className="spin" /> : ready ? <Check /> : <Download />}
+          {bytes
+            ? size(bytes)
+            : t(!modelsChecked ? 'loading' : ready ? 'modelReady' : loopback ? 'models' : 'getModel')}
+          <ChevronDown />
+        </button>
+      </div>
+    </section>
+  )
+}

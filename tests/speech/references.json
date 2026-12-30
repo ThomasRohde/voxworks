@@ -1,0 +1,80 @@
+[
+  {
+    "lang": "da-DK",
+    "path": "da-DK.wav",
+    "source": "10085624755376094742.wav",
+    "expected": "Finland er et fantastisk rejsemål for sejlere. \"De tusind søers land\" har også tusindvis af øer i søerne samt i øhavene langs kysten."
+  },
+  {
+    "lang": "da-DK",
+    "path": "da-DK-2.wav",
+    "source": "10016401698104160032.wav",
+    "expected": "Dette er en vigtig måde at skelne mellem nogle verber og objektiver"
+  },
+  {
+    "lang": "sv-SE",
+    "path": "sv-SE.wav",
+    "source": "10008573238567024266.wav",
+    "expected": "Månens yta utgörs av stenar och stoft. Månens yttre lager kallas skorpan."
+  },
+  {
+    "lang": "sv-SE",
+    "path": "sv-SE-2.wav",
+    "source": "10011314709555999730.wav",
+    "expected": "Många tyska bakverk har också mandlar, hasselnötter och andra nötter. Populära kakor passar ofta särskilt bra med en kopp starkt kaffe."
+  },
+  {
+    "lang": "nb-NO",
+    "path": "nb-NO.wav",
+    "source": "1017469410462020785.wav",
+    "expected": "Det er imidlertid ikke sant. Til tross for at det er skrevet noe på baksiden av dokumentet, er det ikke et skattekart."
+  },
+  {
+    "lang": "nb-NO",
+    "path": "nb-NO-2.wav",
+    "source": "10127119633288296536.wav",
+    "expected": "Aristoteles syn på alt som handlet om vitenskap, inkludert psykologi, ble godtatt."
+  },
+  {
+    "lang": "nn-NO",
+    "path": "nn-NO.wav",
+    "source": "20170207-095506_2890055_2896020.mp3",
+    "expected": "og kvart av dei åtte løfta inneheld fleire anbefalte tiltak som saman skal bidra til betring"
+  },
+  {
+    "lang": "lt-LT",
+    "path": "lt-LT.wav",
+    "source": "10003789304193650483.wav",
+    "expected": "Todėl organizacija dirba kartu, kad įveiktų kliūtį ir sukurtų naują procesą, patenkinantį kliento poreikį."
+  },
+  {
+    "lang": "lt-LT",
+    "path": "lt-LT-2.wav",
+    "source": "10000766337781289513.wav",
+    "expected": "Ant piramidžių rodomos scenos, o skirtingos piramidės apšviečiamos."
+  },
+  {
+    "lang": "fi-FI",
+    "path": "fi-FI.wav",
+    "source": "1008662699338925153.wav",
+    "expected": "Hongkongin saari antaa Hongkongin alueelle nimensä, ja se on monien matkailijoiden pääkohteena."
+  },
+  {
+    "lang": "fi-FI",
+    "path": "fi-FI-2.wav",
+    "source": "10036992464162193014.wav",
+    "expected": "Yhdysvaltojen ilmailuviranomainen väittää, että NextGen on järjestelmä, jonka ansiosta lentokoneet voivat lentää lyhyempiä reittejä, säästää vuosittain miljoonia gallonia polttoainetta ja vähentää hiilidioksidipäästöjä."
+  },
+  {
+    "lang": "en-US",
+    "path": "en-US.wav",
+    "source": "10233995782544396174.wav",
+    "expected": "Many people don't think about them as dinosaurs because they have feathers and can fly."
+  },
+  {
+    "lang": "en-US",
+    "path": "en-US-2.wav",
+    "source": "10197164397713068203.wav",
+    "expected": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is."
+  }
+]

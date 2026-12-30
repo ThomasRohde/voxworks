@@ -1,0 +1,9 @@
+bar "When Voxworks chooses the language"
+about "Word error on 636 public recordings. Lower is better. The detector now waits for more evidence on uncertain starts."
+unit "Word error rate (%)"
+columns "Earlier" "Revised"
+
+bar "Danish reading" 21.83 18.42
+bar "Danish parliament" 19.26 19.26
+bar "English reading" 8.24 8.24
+bar "English calls" 19.44 18.20

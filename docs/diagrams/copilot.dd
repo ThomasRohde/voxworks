@@ -1,0 +1,21 @@
+sequence "Optional Copilot review"
+about "Only the loopback edition can start a provider. The user controls both sending and applying a change."
+
+input writer "Writer"
+service studio "Studio"
+service helper "Isolated SDK"
+external cloud "Copilot"
+
+writer -> studio "Check availability"
+studio -> helper "Start without document"
+helper -> cloud "Check model access"
+helper -> studio "Account and models" return
+writer -> studio "Select model and task"
+studio -> writer "Preview exact passage" return
+opt "Writer confirms"
+  writer -> studio "Send text" focal
+  studio -> helper "Passage and request"
+  helper -> cloud "One text edit"
+  helper -> studio "Verified proposal" return
+  studio -> writer "Editable differences" return
+  writer -> studio "Apply or discard"
