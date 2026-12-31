@@ -1,8 +1,28 @@
 # Voxworks Studio verification
 
-**Windows release candidate 0.1.0 · 30 December 2026**
+**Windows release 0.1.0 · 30 December 2026**
 
-This report covers local release testing. All speech findings below come from the pinned tinyasr v10 model files. The unpublished npm packages were served through a temporary registry. See the [Pages deployment history](https://github.com/ThomasRohde/voxworks/actions/workflows/pages.yml) for public builds.
+## Public npm verification
+
+On 30 December 2026, [voxworks 0.1.0](https://www.npmjs.com/package/voxworks/v/0.1.0) and its six pinned dependencies at 1.0.0 resolved from the public npm registry. The seven archives totalled 157,160,198 bytes. Each installed archive's SHA-512 integrity, source, version and dependency map matched the tested release inventory.
+
+On Windows x64 with Node 25.9.0 and npm 11.21.3, `npx voxworks` ran from an empty directory with a fresh npm cache, empty npm configuration files and lifecycle scripts disabled. Edge opened the dedicated app window after 16.0 seconds on this connection. The default port reused the running Studio host. To isolate the speech test, the installed package then started its own server on a temporary port, with a fresh Voxworks home, a separate Edge profile and npm offline.
+
+All four packs were ready. English live text appeared after 3.0 seconds using prerecorded speech through a virtual microphone. The file test compared one recording per row with its reference. These clips verify functionality and are too small to predict meeting accuracy.
+
+| Speech sample | Word errors | Reference words |
+| --- | ---: | ---: |
+| Danish | 2 | 23 |
+| Swedish | 3 | 12 |
+| Norwegian Bokmål | 0 | 22 |
+| Norwegian Nynorsk | 1 | 16 |
+| Lithuanian | 1 | 14 |
+| Finnish | 0 | 12 |
+| English | 0 | 16 |
+
+The browser recorded zero HTTP(S) requests outside the test origin. The host restarted with both npm and Studio in offline mode. The doctor command verified the runtime and all packs. The test did not use an enterprise proxy or any actual meeting data.
+
+The remaining sections describe the separate pre-publication tests using a temporary registry and the pinned tinyasr v10 model files. See the [Pages deployment history](https://github.com/ThomasRohde/voxworks/actions/workflows/pages.yml) for public builds.
 
 ## See the application
 
@@ -80,7 +100,7 @@ Streaming produced provisional, utterance-end and committed events. A separate 2
 
 ![Archive transfers on initial provision and a warm-cache update](diagrams/cache.svg)
 
-The six asset archives total 153,445,744 bytes. Exact app size and SHA-512 digests for a given pack run are recorded in `artifacts/release/packages.json`. The complete static deployment measured 156,131,612 bytes. On local loopback the measured Pages shell became service-worker controlled in 1.242 seconds, and **Download all languages** transferred and verified 146,261,556 model bytes in 2.448 seconds. A cold dedicated Edge launch with installation from the local registry took 7.263 seconds in one pre-release run. These figures include local test conditions and are unsuitable for forecasting an enterprise WAN or proxy. The release-specific window and launcher timings are in `artifacts/window-alternate.json` and `artifacts/package-test.json`.
+The six asset archives total 153,446,409 bytes. Exact app size and SHA-512 digests for a given pack run are recorded in `artifacts/release/packages.json`. The complete static deployment measured 156,131,612 bytes. On local loopback the measured Pages shell became service-worker controlled in 1.242 seconds, and **Download all languages** transferred and verified 146,261,556 model bytes in 2.448 seconds. A cold dedicated Edge launch with installation from the local registry took 7.263 seconds in one pre-release run. These figures include local test conditions and are unsuitable for forecasting an enterprise WAN or proxy. The release-specific window and launcher timings are in `artifacts/window-alternate.json` and `artifacts/package-test.json`.
 
 ## Other checks
 

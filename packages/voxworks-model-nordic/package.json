@@ -1,5 +1,11 @@
 {
   "name": "voxworks-model-nordic",
+  "homepage": "https://thomasrohde.github.io/voxworks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRohde/voxworks.git",
+    "directory": "packages/voxworks-model-nordic"
+  },
   "version": "1.0.0",
   "description": "Danish, Swedish and Norwegian speech recognition pack for Voxworks Studio",
   "license": "Apache-2.0",

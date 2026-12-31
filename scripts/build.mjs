@@ -7,8 +7,9 @@ import { assemble } from './assets.mjs'
 await assemble('dist')
 
 const notices = [
-  'Voxworks Studio • redistributed runtime components',
-  'Speech recognition uses unmodified tinyasr v10 and associated model packs from dkaraush/tinyasr. Voxworks provides a separate TypeScript host, worker and interface.',
+  'Voxworks Studio • Apache License 2.0',
+  'The Apache License 2.0 below applies to the original Voxworks Studio code and tinyasr v10. Other components retain their own licences.',
+  'The tinyasr WebAssembly binaries and recognition packs are unmodified. Voxworks adapts the browser example from dkaraush/tinyasr for TypeScript, worker coordination and local package loading.',
   await readFile('packages/voxworks-engine/NOTICE.txt', 'utf8'),
   await readFile('public/notices/tinyasr.txt', 'utf8'),
   await readFile('public/notices/silero.txt', 'utf8'),

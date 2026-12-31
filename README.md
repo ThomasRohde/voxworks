@@ -1,38 +1,28 @@
 # Voxworks Studio
 
-**[Open Voxworks Studio](https://thomasrohde.github.io/voxworks/)** · [Privacy](docs/PRIVACY.md) · [Measured accuracy](docs/ACCURACY.md) · [Builds and deployments](https://github.com/ThomasRohde/voxworks/actions/workflows/pages.yml)
-
-Dictate a note, transcribe a recording or work through a guided interview in Danish, Swedish, Norwegian, Lithuanian, Finnish or English. Speech runs locally on the CPU in a WebAssembly worker. No account or API key is required.
-
-**Try it in your browser.** Open [Studio](https://thomasrohde.github.io/voxworks/) in Edge or Chrome. Choose **Dictate → Meeting setup → Soundcheck**. On the first visit, choose **Get speech model** to prepare Danish and English from the site (about 72 MB), then **Play sample**. Watch the live transcript switch languages. Your microphone stays off.
-
-The browser edition stores work in this browser profile. Use fictional material for demos. For confidential meetings, use an approved installation and follow your organisation's recording policy. See [storage and network boundaries](docs/PRIVACY.md).
-
-![Voxworks Studio on a Windows laptop with local speech models ready](docs/screenshots/studio.png)
-
-## Run locally
-
-The npm packages are unpublished. To run locally with all six languages included, use Node.js 22.18 or newer, npm and Edge or Chrome.
-
-```powershell
-git clone https://github.com/ThomasRohde/voxworks.git
-cd voxworks
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-npm start
-```
-
-`npm start` runs the prepared launcher. From this built checkout, `npx --offline voxworks` also works. To use the exact unpublished npm tarballs from an entirely different directory, see [Install offline](docs/OFFLINE.md).
-
-**Presenting to colleagues?** Run `npm run release:pack` followed by `npm run demo` from the source checkout or `node .\demo.mjs` inside the prepared release folder. The [two-minute rehearsal](docs/DEMO.md) uses the seven actual archives and a separate local home.
-
-After the packages have been published to your approved registry, the usual command is
-
 ```powershell
 npx voxworks
 ```
 
-The first run obtains seven archives through npm. The app opens on `http://127.0.0.1:47381/`. Choose the spoken language on the recorder or select Auto-detect. Press Record to request microphone access. All six languages come with the npm installation. No account, API key, Python, compiler, extra model server or dedicated GPU is needed. Leave the terminal running. Ctrl+C stops the host.
+**Transcribe meetings live on your laptop.** Danish, Swedish, Norwegian, Lithuanian, Finnish and English come built in. Speech recognition runs locally without an account or API key.
+
+[npm package](https://www.npmjs.com/package/voxworks) · [Try in your browser](https://thomasrohde.github.io/voxworks/) · [Privacy](docs/PRIVACY.md) · [Measured accuracy](docs/ACCURACY.md) · [Apache 2.0](LICENSE)
+
+Run the command above in a terminal with **Node.js 22.18+**, npm and Edge or Chrome installed. The first run downloads about **157 MB** through your configured npm registry, including all speech models. Studio opens at [127.0.0.1:47381](http://127.0.0.1:47381/). Keep the terminal open while you work. Press **Ctrl+C** to stop Studio.
+
+**Try it in 20 seconds.** Choose **Dictate → Meeting setup → Soundcheck → Play sample**. Watch the transcript switch from Danish to English. Your microphone stays off.
+
+The npm edition saves your work in `~/.voxworks` by default. See [offline installation](docs/OFFLINE.md), [corporate deployment](docs/DEPLOYMENT.md) and the [clean install test](docs/VERIFICATION.md#public-npm-verification).
+
+![Voxworks Studio on a Windows laptop with local speech models ready](docs/screenshots/studio.png)
+
+## Browser edition
+
+Open [Voxworks Studio on GitHub Pages](https://thomasrohde.github.io/voxworks/) in Edge or Chrome. On your first visit to Soundcheck, choose **Get speech model** to prepare Danish and English from the site (about 72 MB), then **Play sample**.
+
+The browser edition stores work in this browser profile. Use fictional material for demos. For confidential meetings, use an approved installation and follow your organisation's recording policy. See [storage and network boundaries](docs/PRIVACY.md).
+
+## Using Studio
 
 ### See the words as you speak
 
@@ -104,6 +94,20 @@ The Windows launcher reads speech assets straight from pinned npm dependencies. 
 
 Audio retention defaults to off. The optional GitHub Copilot adapter exists only on the local host and needs a separate SDK installation, a user-initiated access check and explicit approval of the text and model. All core workflows run without it.
 
+## Build from source
+
+```powershell
+git clone https://github.com/ThomasRohde/voxworks.git
+cd voxworks
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm start
+```
+
+`npm start` runs the prepared launcher. From this built checkout, `npx --offline voxworks` also works.
+
+For an isolated demo, run `npm run release:pack` followed by `npm run demo` from the source checkout or `node .\demo.mjs` inside the prepared release folder. The [two-minute rehearsal](docs/DEMO.md) uses the seven archives and a separate local home.
+
 ## Reference
 
 - [CLI and corporate deployment](docs/DEPLOYMENT.md) · [Offline provisioning](docs/OFFLINE.md)
@@ -111,7 +115,11 @@ Audio retention defaults to off. The optional GitHub Copilot adapter exists only
 - [Architecture and editable Saydraw diagrams](docs/ARCHITECTURE.md) · [Language extensions](docs/LANGUAGES.md)
 - [Privacy, storage and network traffic](docs/PRIVACY.md) · [Import, vocabulary and templates](docs/FORMATS.md)
 - [Optional Copilot setup and limits](docs/COPILOT.md)
-- [Screenshots and test evidence](docs/VERIFICATION.md) · [Release checklist](docs/RELEASE.md)
+- [Screenshots and test evidence](docs/VERIFICATION.md) · [Release checklist](docs/RELEASE.md) · [Builds and deployments](https://github.com/ThomasRohde/voxworks/actions/workflows/pages.yml)
 - [Third-party notices](THIRD_PARTY.md) · [Design notes](docs/DESIGN.md)
 
-Speech uses [tinyasr](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84) v10. The application currently declares `UNLICENSED` pending an owner decision about distribution terms. Each third-party component retains its own licence.
+## License
+
+Voxworks Studio's original code is licensed under the [Apache License 2.0](LICENSE), matching [tinyasr v10](https://github.com/dkaraush/tinyasr/blob/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/LICENSE). Bundled libraries, fonts, models and recordings retain their [respective licenses and credits](THIRD_PARTY.md).
+
+The [public npm release 0.1.0](https://www.npmjs.com/package/voxworks/v/0.1.0) predates this change and its launcher metadata still says `UNLICENSED`.

@@ -1,5 +1,11 @@
 {
   "name": "voxworks-engine",
+  "homepage": "https://thomasrohde.github.io/voxworks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRohde/voxworks.git",
+    "directory": "packages/voxworks-engine"
+  },
   "version": "1.0.0",
   "description": "tinyasr v10 WebAssembly, speech activity and paragraph models for Voxworks Studio",
   "license": "Apache-2.0",

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Voxworks Studio's own application licensing is pending the owner's decision. Each component below retains its own terms. The production build includes `notices/NOTICE.txt` with the full redistributed runtime licence texts, accessible through the application. Each speech package carries the applicable licence and a short provenance notice. Keep those files with every distribution.
+Voxworks Studio's original code is licensed under the [Apache License 2.0](LICENSE). Each component below retains its own terms. The production build includes `notices/NOTICE.txt` with the full redistributed runtime licence texts, accessible through the application. Each speech package carries the applicable licence and a short provenance notice. Keep those files with every distribution.
 
 ## Speech recognition and identification
 
@@ -25,7 +25,7 @@ The UI fonts are served locally. The editable documentation diagrams were render
 ## Verification and optional components
 
 - Speech tests use converted excerpts from Google FLEURS and the Norwegian Parliamentary Speech Corpus. The [test attribution and modification notes](tests/speech/README.md) and [per-clip source identifiers](tests/speech/references.json) accompany the source fixtures. The npm and static runtime builds exclude this corpus.
-- Soundcheck includes two separate development recordings from [Google FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data) by [Conneau et al.](https://arxiv.org/abs/2205.12446) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The recordings of FLoRes-101 sentence 1517 are levelled, joined with silence and converted to mono PCM16. See [the bundled attribution](dist/notices/soundcheck.txt) for exact IDs. These recordings remain under CC BY 4.0. No endorsement is implied.
+- Soundcheck includes two separate development recordings from [Google FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data) by [Conneau et al.](https://arxiv.org/abs/2205.12446) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The recordings of FLoRes-101 sentence 1517 are levelled, joined with silence and converted to mono PCM16. See [the Soundcheck attribution](public/notices/soundcheck.txt) for exact IDs. These recordings remain under CC BY 4.0. No endorsement is implied.
 - The maintainer benchmark also evaluates [Rev Earnings-22](https://github.com/revdotcom/speech-datasets/tree/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22) (CC BY-SA 4.0) and [FT Speech](https://ftspeech.github.io/) by Kirkedal, Stepanović and Plank via [the Alexandra Institute](https://huggingface.co/datasets/alexandrainst/ftspeech). Those recordings and their reference transcripts are excluded from the releases. See the [method and sources](docs/ACCURACY.md).
 - The optional [Microsoft Copilot SDK](https://github.com/microsoft/copilot-sdk) and native runtime are obtained separately by the operator. They are outside the seven core packages and the Pages deployment. Their own applicable terms and service agreement govern use.
 - The exact build and test toolchain, including Vite, TypeScript, esbuild, Playwright and axe, is recorded in `package-lock.json`. These tools run during development and verification.

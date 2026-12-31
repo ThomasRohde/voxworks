@@ -1,6 +1,10 @@
 # Voxworks Studio · A two-minute rehearsal
 
-This is an unpublished npm release candidate. Keep the release folder intact on a trusted device with Node.js 22.18+ and npm installed. Use Edge or Chrome. No account or network connection is needed for the rehearsal.
+For a quick demo, run `npx voxworks` and go straight to [Soundcheck](#open-with-a-microphone-free-demonstration). This opens your everyday workspace. Use the isolated rehearsal below when presenting to colleagues so your personal notes stay out of view.
+
+## Rehearse offline in a separate workspace
+
+For an offline rehearsal, keep the release folder intact on a trusted device with Node.js 22.18+ and npm installed. Use Edge or Chrome. No account or network connection is needed for the rehearsal.
 
 From the release folder in PowerShell, run
 
@@ -10,7 +14,7 @@ node .\demo.mjs
 
 From the built source workspace, `npm run demo` runs the same command. It verifies all seven local archives, installs from them with lifecycle scripts disabled and runs the installed application through npx in offline mode. It opens [the rehearsal workspace](http://127.0.0.1:47382/). Leave the terminal running. If the browser does not open, use that link. Close with Ctrl+C. A second launch opens the same rehearsal data under `~/.voxworks/rehearsal`. Use a fresh, approved profile for a presentation. Notes from earlier rehearsals can appear.
 
-The preview uses a temporary installation and keeps rehearsal documents separate from your everyday Voxworks home. A custom `VOXWORKS_HOME` also gets a separate `rehearsal` subfolder. Check your organisation's rules before copying the release folder to a managed laptop. After publication to your approved registry, everyday users run `npx voxworks`.
+The preview uses a temporary installation and keeps rehearsal documents separate from your everyday Voxworks home. A custom `VOXWORKS_HOME` also gets a separate `rehearsal` subfolder. Check your organisation's rules before copying the release folder to a managed laptop.
 
 ## Open with a microphone-free demonstration
 

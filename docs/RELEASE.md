@@ -1,11 +1,13 @@
 # Release checklist
 
-The npm edition is a release candidate. No package name has been secured. The [package workflow](../.github/workflows/release.yml) is manually dispatched, has read-only repository permissions and produces unpublished archives. It contains no npm publish or login step. The [public browser edition](https://thomasrohde.github.io/voxworks/) deploys independently.
+[Voxworks 0.1.0](https://www.npmjs.com/package/voxworks/v/0.1.0) and all six dependencies are available on public npm. See [the verified installation](VERIFICATION.md#public-npm-verification) and [package sizes](DEPLOYMENT.md#npm-policy-and-deployment). The launcher was published with `UNLICENSED` metadata before the repository adopted [Apache 2.0](../LICENSE). Use a new launcher version for the next npm release.
+
+The [package workflow](../.github/workflows/release.yml) is manually dispatched, has read-only repository permissions and produces unpublished archives. It contains no npm publish or login step. The [public browser edition](https://thomasrohde.github.io/voxworks/) deploys independently.
 
 ## Prepare and verify
 
-- [ ] Decide the distribution licence for the application. It currently declares `UNLICENSED`. Review [third-party notices](../THIRD_PARTY.md) and the approved registries and destinations with the owner.
-- [ ] Check the target registry with `npm run check:names` close to release. On 30 December 2026 at 17:18 UTC the public npm registry returned E404 on read-only metadata requests for the seven proposed names and scoped alternatives, including `@voxworks/copilot`. This observation confers no ownership, publishing entitlement or guarantee of availability. An internal registry can produce different results.
+- [ ] Confirm the launcher declares `Apache-2.0`, contains the root `LICENSE` and includes the [third-party notices](../THIRD_PARTY.md). Check the Pages notices too.
+- [ ] Check the target registry with `npm run check:names` close to release. Confirm ownership and compare the integrity of each existing version against its approved release record. An internal registry may take time to mirror public versions.
 - [ ] Match the asset lock, dependency pins, lockfile, licences and version changes. Use a fresh checkout for `npm ci`. It replaces that checkout's dependency directory.
 - [ ] Run the following in a Windows checkout with Node.js 22.18+ and Edge. The final window test needs desktop access and a free port 47381. Tests use disposable profiles and homes. The optional native probe needs the [separate SDK setup](COPILOT.md).
 

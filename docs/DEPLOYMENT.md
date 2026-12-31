@@ -2,7 +2,7 @@
 
 ## Windows quick start
 
-The release is prepared locally. Until the packages are published, use `npm start` in the built source checkout or follow the [offline package procedure](OFFLINE.md). Once the seven packages are available from the configured registry, the end-user command is
+Use an approved npm registry that carries all seven packages or follow the [offline package procedure](OFFLINE.md). To launch from the registry, run
 
 ```powershell
 npx voxworks
@@ -36,16 +36,17 @@ Commands below assume an approved registry entry or a local installation. In a s
 
 The production app has six ordinary dependencies at exactly `1.0.0`. Each is a data package with no transitive dependencies, install hooks or native compilation. Browser, launcher and optional adapter JavaScript dependencies are bundled at build time. The SDK and project development tools do not enter the core install.
 
-| npm dependency | Contents | Packed bytes |
+| Published npm package | Contents | Packed bytes |
 | --- | --- | ---: |
-| voxworks-engine | Single-thread and threaded WASM, Silero VAD, tinypar | 3,236,618 |
-| voxworks-language-id | tinyLID | 3,885,013 |
-| voxworks-model-nordic | Danish, Swedish and both Norwegian forms | 38,294,427 |
-| voxworks-model-uralic | Finnish | 37,790,372 |
-| voxworks-model-baltic | Lithuanian | 36,823,126 |
-| voxworks-model-english | English, both preferences | 33,416,188 |
+| voxworks | Studio 0.1.0, local launcher and browser app | 3,713,789 |
+| voxworks-engine | Single-thread and threaded WASM, Silero VAD, tinypar | 3,236,737 |
+| voxworks-language-id | tinyLID | 3,885,123 |
+| voxworks-model-nordic | Danish, Swedish and both Norwegian forms | 38,294,527 |
+| voxworks-model-uralic | Finnish | 37,790,483 |
+| voxworks-model-baltic | Lithuanian | 36,823,239 |
+| voxworks-model-english | English, both preferences | 33,416,300 |
 
-The six unchanged dependencies total **153,445,744 bytes** in the tested npm archives. The four gzip model files themselves occupy 146,261,556 bytes (139.49 MiB). Add the small app archive, registry metadata and npm cache space. The generated `artifacts/release/packages.json` is authoritative for the app size, unpacked sizes, versions, dependency graph and SHA-512 digests for a specific build. The app itself includes all six Danish and English dictionaries and a 634,880-byte public audio exercise. Neither needs another dependency, lifecycle hook, host or network rule.
+All seven archives total **157,160,198 bytes** for version 0.1.0. The six dependencies account for 153,446,409 bytes. The four gzip model files themselves occupy 146,261,556 bytes (139.49 MiB). Allow additional space for registry metadata, unpacked files and the npm cache. The generated `artifacts/release/packages.json` records the app size, unpacked sizes, versions, dependency graph and SHA-512 digests for a specific build. The app itself includes all six Danish and English dictionaries and a 634,880-byte public audio exercise. Neither needs another dependency, lifecycle hook, host or network rule.
 
 ![The first installation fetched the six asset archives and the simulated app upgrade fetched none of them](diagrams/cache.svg)
 

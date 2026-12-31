@@ -1,9 +1,14 @@
 {
   "name": "voxworks",
+  "homepage": "https://thomasrohde.github.io/voxworks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRohde/voxworks.git"
+  },
   "version": "0.1.0",
   "description": "Voxworks Studio — local multilingual speech workstation and loopback PWA launcher",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.18.0"
   },
@@ -20,6 +25,7 @@
     "dist/notices",
     "dist/sw.js",
     "dist/recorder.js",
+    "LICENSE",
     "README.md",
     "docs/*.md",
     "docs/diagrams",

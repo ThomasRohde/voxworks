@@ -2,7 +2,7 @@
 
 There are two network decisions. `npx --offline` controls npm's acquisition. The trailing `voxworks --offline` locks the application's external provider off. The host still needs loopback access. Browser offline emulation also blocks loopback on some devices, so test the npm edition by disconnecting external connectivity while keeping localhost available.
 
-## Install the unpublished release entirely from local archives
+## Install entirely from local archives
 
 For a rehearsal, keep `artifacts/release` together. From that directory run `node .\demo.mjs`. It verifies all seven local archives, uses an offline temporary npm install, then opens the installed application on port 47382. Ctrl+C ends the session and lets the script clean up the temporary installation. The `rehearsal` subfolder of your Voxworks home persists. See [the demo guide](DEMO.md). Obtain this folder through an approved path and check its provenance independently. The bundled hashes detect inconsistencies within the folder.
 
@@ -31,9 +31,9 @@ npx --offline voxworks --offline
 
 Keep the original archives and manifest together on trusted media for repair. Obtain the manifest from an independently trusted release channel. A hash protects against a changed file only if you trust the expected digest. npm resolves the app's six exact dependency versions from the local tarballs passed in that same install command. This path was tested with an empty npm cache and no reachable registry.
 
-## After approved registry publication
+## Install from an approved registry
 
-For everyday use on a connected laptop run `npx voxworks`. For a managed offline workstation install at a fixed prefix while connected. Example for the candidate version once available on your registry
+For everyday use on a connected laptop run `npx voxworks`. For a managed offline workstation install at a fixed prefix while connected. The following commands pin version 0.1.0.
 
 ```powershell
 $install = Join-Path $env:LOCALAPPDATA 'Voxworks\Studio'

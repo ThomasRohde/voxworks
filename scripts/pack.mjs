@@ -56,6 +56,7 @@ for (const p of reports) {
   }
   const expected = app
     ? [
+        'LICENSE',
         'bin/voxworks.mjs',
         'bin/provider-host.mjs',
         'dist/sw.js',
