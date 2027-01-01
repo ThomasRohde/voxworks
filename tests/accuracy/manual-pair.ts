@@ -113,7 +113,7 @@ try {
   const record = button(page, 'Record')
   const deck = page.locator('.transport')
   const active = page.locator('.pair-status')
-  const pair = button(page, 'Language Pair')
+  const pair = button(page, 'Language Pair DA ↔ EN')
   const saved = async () => page.locator('.save-status.saved').waitFor()
   const reload = async () => {
     await saved()
@@ -437,7 +437,7 @@ try {
   await dialog.getByLabel('Appearance', { exact: true }).selectOption('dark')
   await dialog.getByLabel('Interface language', { exact: true }).selectOption('da-DK')
   await page.keyboard.press('Escape')
-  await press('Sprogpar')
+  await press('Sprogpar DA ↔ EN')
   assert.equal(await active.getAttribute('data-language'), 'en-GB')
   await press('Lås til dansk')
   await page.keyboard.press('F8')

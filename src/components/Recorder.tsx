@@ -398,7 +398,7 @@ export function Recorder({ doc }: { doc: Doc }) {
             {recording ? <TakeLanguage value={lock??profile.recognition}/> : <Recognition disabled={busy} />}
             {!busy && doc.kind === 'dictate' &&
               <button type="button" className="pair-enable" title={t('pairHint')+' '+t('pairKeys')}
-                aria-label={t('pairTitle')} onClick={() => manualPair(true)}>
+                onClick={() => manualPair(true)}>
                 {t('pairTitle')} <span>DA ↔ EN</span>
               </button>}
           </div>
