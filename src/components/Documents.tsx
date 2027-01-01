@@ -1,3 +1,4 @@
+import {copyFor02} from '../../shared/compatibility.ts'
 import { useRef, useState } from 'react'
 import { Download, FileText, Trash2, Upload } from 'lucide-react'
 import { useText } from '../i18n.ts'
@@ -69,6 +70,14 @@ export function Transfer() {
           {t('export')}
         </button>
       </div>
+      {kind==='allData'&&!incoming&&<details className="legacy-transfer">
+        <summary>{t('rollBack')}</summary>
+        <p>{t('rollBackHint')}</p>
+        <button className="bordered" onClick={()=>downloadFile('Voxworks-0.2.json',
+          JSON.stringify(archive('allData',copyFor02(data)),null,2),'application/json')}>
+          <Download />{t('rollBackExport')}
+        </button>
+      </details>}
       {incoming && (
         <>
           <hr />
@@ -106,6 +115,7 @@ export function Export({ doc }: { doc: Doc }) {
   const timed = doc.sections.some((p) => p.words.length)
   const [format, setFormat] = useState('txt')
   const [timestamps, setTimestamps] = useState(false)
+  const [speakers, setSpeakers] = useState(!!doc.speakers?.length)
   const options = ['txt', 'md', 'json', ...(timed ? ['srt', 'vtt'] : [])].map((value) => ({
     name: value === 'md' ? 'Markdown' : value.toUpperCase(),
     value,
@@ -115,8 +125,8 @@ export function Export({ doc }: { doc: Doc }) {
     else {
       const content =
         format === 'srt' || format === 'vtt'
-          ? subtitles(doc, format)
-          : exportText(doc, format === 'md' ? 'md' : 'txt', timestamps)
+          ? subtitles(doc, format, speakers ? t : undefined)
+          : exportText(doc, format === 'md' ? 'md' : 'txt', timestamps, speakers ? t : undefined)
       downloadFile(titleFor(doc).slice(0, 90) + '.' + format, content)
     }
     panel()
@@ -129,6 +139,11 @@ export function Export({ doc }: { doc: Doc }) {
       {timed && ['txt', 'md'].includes(format) && (
         <Row label={t('timestamps')}>
           <Toggle label={t('timestamps')} checked={timestamps} change={setTimestamps} />
+        </Row>
+      )}
+      {format !== 'json' && !!doc.speakers?.length && (
+        <Row label={t('includeSpeakers')} note={t('speakerRule')}>
+          <Toggle label={t('includeSpeakers')} checked={speakers} change={setSpeakers} />
         </Row>
       )}
       {format === 'json' && <small>{t('transferHint')}</small>}

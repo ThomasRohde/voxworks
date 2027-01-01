@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const { values } = parseArgs({
-  options: { port: { type: 'string', default: '47382' }, 'no-open': { type: 'boolean' } },
+  options: { port: { type: 'string', default: '47383' }, 'no-open': { type: 'boolean' } },
 })
 ok(/^\d{4,5}$/.test(values.port) && +values.port >= 1024 && +values.port <= 65535, 'Invalid local port')
 const node = dirname(process.execPath)
@@ -33,12 +33,15 @@ ok(existsSync(npx), 'npx is required')
 const packages = JSON.parse(await readFile(join(root, 'packages.json'), 'utf8'))
 const names = [
   'voxworks',
+  'voxworks-embedding',
   'voxworks-engine',
   'voxworks-language-id',
   'voxworks-model-baltic',
   'voxworks-model-english',
   'voxworks-model-nordic',
   'voxworks-model-uralic',
+  'voxworks-ort',
+  'voxworks-segmentation',
 ]
 deepEqual(packages.map((p) => p.name).sort(), names)
 const pins = Object.fromEntries(packages.filter((p) => p.name !== 'voxworks').map((p) => [p.name, p.version]))
@@ -57,10 +60,10 @@ for (const item of packages) {
   )
   archives.push(path)
 }
-console.log('Verified all seven local npm packages. Installing offline with scripts disabled.')
+console.log('Verified all', names.length, 'local npm packages. Installing offline with scripts disabled.')
 const parent = resolve(tmpdir())
 const working = await mkdtemp(join(parent, 'voxworks-rehearsal-'))
-const home = join(resolve(process.env.VOXWORKS_HOME || join(homedir(), '.voxworks')), 'rehearsal')
+const home = join(resolve(process.env.VOXWORKS_HOME || join(homedir(), '.voxworks','candidates','0.3.0')), 'rehearsal')
 const env = { ...process.env, VOXWORKS_HOME: home, npm_config_ignore_scripts: 'true' }
 async function run(command, args) {
   const child = spawn(process.execPath, [command, ...args], {

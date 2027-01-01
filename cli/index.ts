@@ -25,6 +25,8 @@ const help = `Voxworks Studio ${version}
 
 Ctrl+C stops the loopback server. Closing the window leaves it available.
 All six languages come from pinned npm dependencies. No runtime model downloads.
+Use --lang auto to opt into automatic language detection (Beta).
+For manual Danish and English in Dictate, choose Language Pair and press F8.
 models remove disables a pack for this home. models install re-enables it.
 --offline disallows Copilot. It cannot change npm's own network use.
 VOXWORKS_HOME overrides ~/.voxworks.`

@@ -8,11 +8,15 @@ npx voxworks
 
 [npm package](https://www.npmjs.com/package/voxworks) · [Try in your browser](https://thomasrohde.github.io/voxworks/) · [Privacy](docs/PRIVACY.md) · [Measured accuracy](docs/ACCURACY.md) · [Apache 2.0](LICENSE)
 
-Run the command above in a terminal with **Node.js 22.18+**, npm and Edge or Chrome installed. The first run downloads about **157 MB** through your configured npm registry, including all speech models. Studio opens at [127.0.0.1:47381](http://127.0.0.1:47381/). Keep the terminal open while you work. Press **Ctrl+C** to stop Studio.
+Run the command above in a terminal with **Node.js 22.18+**, npm and Edge or Chrome installed. The first run of version 0.3.0 downloads about **199 MB** through your configured npm registry, including all speech models. Studio opens at [127.0.0.1:47381](http://127.0.0.1:47381/). Keep the terminal open while you work. Press **Ctrl+C** to stop Studio.
+
+**New in 0.3.0** · [Speaker labels](docs/SPEAKERS.md), [Accuracy Lens](docs/REVIEWING.md) and manual Danish ↔ English switching. Try a [two-minute rehearsal](docs/DEMO.md) without a microphone. See the [release notes and known limitations](docs/CHANGELOG.md).
+
+**Switch languages as people speak.** In 0.3.0 choose **Dictate → Language Pair · DA ↔ EN**, select the first language and press **Record**. Tap **F8** between turns or click **DA** or **EN**. Keep Studio focused outside the editor. Your profile remembers the choice. Automatic identification and automatic switching are separate opt-in Beta features. [Try it in a meeting](docs/LANGUAGES.md#language-pair).
 
 **Try it in 20 seconds.** Choose **Dictate → Meeting setup → Soundcheck → Play sample**. Watch the transcript switch from Danish to English. Your microphone stays off.
 
-The npm edition saves your work in `~/.voxworks` by default. See [offline installation](docs/OFFLINE.md), [corporate deployment](docs/DEPLOYMENT.md) and the [clean install test](docs/VERIFICATION.md#public-npm-verification).
+The npm edition saves your work in `~/.voxworks` by default. See [offline installation](docs/OFFLINE.md), [corporate deployment](docs/DEPLOYMENT.md) and the [clean install test](docs/CHANGELOG.md#verification-and-limitations).
 
 ![Voxworks Studio on a Windows laptop with local speech models ready](docs/screenshots/studio.png)
 
@@ -30,7 +34,7 @@ In **Dictate**, choose the language you hear, press **Record** and speak. [Live 
 
 **Room audio** is the default for nearby speakers. **Voice focus** asks the browser to reduce background sound. The setting lasts until you reload. The input menu shows the selected microphone once the browser supplies its name.
 
-The meter shows sound intensity. Music, hum and distant dialogue can move it without yielding clear words. If Voxworks reports sound but no words, check the recognition language on the recorder, move the microphone closer or try a different input. **Auto-detect** listens for a few seconds and can retry when a recording begins with noise. Selecting the spoken language directly gives the fastest start.
+The meter shows sound intensity. Music, hum and distant dialogue can move it without yielding clear words. If Voxworks reports sound but no words, check the recognition language on the recorder, move the microphone closer or try a different input. **Auto-detect · Beta** listens for a few seconds and can retry when a recording begins with noise. Selecting the spoken language directly avoids that wait.
 
 ### Record an approved Teams meeting
 
@@ -43,13 +47,29 @@ In **Dictate**, open the **Microphone** menu under the recorder. Select **System
 
 The browser chooses which sources are available. If an embedded view does not offer sharing, use [the local app in desktop Edge or Chrome](http://127.0.0.1:47381/). See [capture limits and privacy](docs/PRIVACY.md#meeting-audio).
 
+### Check a difficult passage in 0.3.0
+
+Open **Transcribe → Try an offline example → Run local test**. Listen to a stereo recording with one channel inverted. Compare the transcript from mixing the two channels with the result from keeping the usable signal. A second example marks a deliberate cut in the audio. The recognizer produces both readings on your laptop.
+
+Use **Accuracy Lens** to check an amount, a negation, a name or a change of language. Replay a passage more slowly, compare a real alternate reading when one is available, then confirm or correct it. An edit stays in the document unless you deliberately save a rule. The original words and times remain available.
+
+**Settings → Performance** offers Live, Balanced and Precision. Balanced is the default. A growing capture queue can cancel an optional reread. See [the English and Danish walkthrough](docs/REVIEWING.md) and [the measurement protocol](docs/MATCHED.md).
+
+### Follow the speakers
+
+Turn on **Speakers** before you press **Record** or import a file. The conversation view pairs timed words with tentative speaker labels. A microphone can pick up several people. A shared tab can too. Use the coloured timeline and speaking times to find a passage. Click a speaker to rename them throughout, or correct a single turn. Review overlaps before attributing a quote. Meeting review asks you to confirm decisions and action owners.
+
+For an approved YouTube interview, open the player and Studio in the **same browser profile**. Choose **System audio**, press **Record**, select only the video tab, enable **Share tab audio**, then play the video. The microphone stays off. The video needs connectivity. Local recognition does not.
+
+**Settings → Performance** defaults to **Auto**. A local check can select WebGPU for voice embeddings. **CPU only** skips GPU setup. Words continue on tinyasr in both modes. [How speaker processing works](docs/SPEAKERS.md#how-it-works) · [Benchmark evidence](docs/DIARIZATION.md).
+
 ### Work in Danish and English
 
-1. In **Dictate → [Meeting setup](docs/screenshots/vocab-setup.png)** enable **Danish + English** for an alternating conversation. The local recogniser listens again after a complete utterance. Leave a pause when switching. Use **DA** or **EN** for short answers and **Auto** to resume switching. For a single-language meeting, selecting that language directly avoids the identification delay.
-2. Select the relevant **Banking**, **IT & security** and **Business meetings** dictionaries for your profile. Browse their 613 entries across the two languages. **[Pick from agenda](docs/screenshots/vocab-agenda.png)** suggests terms locally. Choose up to 12 names or terms for the next recording, then **Done → Save**. Only selected hints reach the decoder. A hint can help or hurt accuracy.
+1. Open **Dictate → Meeting setup → Language Pair** to switch Danish and English yourself. Press **F8** after one person finishes and before the next words. With Teams or a shared tab in front, return focus to Studio first. **Danish + English · Auto-switch · Beta** is a separate option for listening again after complete utterances. Public 0.1.0 calls that option **Danish + English**.
+2. Select the relevant **Banking**, **IT & security** and **Business meetings** dictionaries for your profile. Browse their 613 entries across the two languages. **[Pick from agenda or file](docs/screenshots/vocab-agenda.png)** in the candidate suggests terms locally. The public version calls this **Pick from agenda**. Choose up to 12 names or terms for the next recording, then **Done → Save**. Only selected hints reach the decoder. A hint can help or hurt accuracy.
 3. After stopping, open **[Meeting review](docs/screenshots/meeting-review.png)**. Check amounts, decisions, risks, follow-ups and questions. A match can include a denial or a proposal. Play the highlighted sentence where matching audio is available. Select excerpts and choose **Create note** to keep them in a separate document. The original remains in **Documents**.
 
-See the [measured accuracy and limitations](docs/ACCURACY.md) for read speech, Danish parliamentary speech, international earnings calls and alternating languages. Speech and review are local. Neither requires Copilot.
+See the [historical 0.1.0 results](docs/ACCURACY.md) for read speech, Danish parliamentary speech, international earnings calls and alternating languages. Speech and review are local. Neither requires Copilot.
 
 ### Try it without a microphone
 
@@ -84,7 +104,7 @@ The [source test fixtures](tests/speech/README.md) stay in the checkout. The sep
 | Finnish | fi-FI | Uralic |
 | English | en-GB and en-US | English |
 
-Choose interface, recognition, document language and translation target separately. Standard Auto-detect selects one language per recording or file from the built-in portfolio. The two-language option in Dictate checks subsequent turns. It does not separate overlapping speakers. Set the document language to Nynorsk to prefer that written form when Norwegian is detected. English preferences use the same acoustic model. A profile stores defaults for new work.
+Choose interface, recognition, document language and translation target separately. In 0.3.0 each profile starts with a specific recognition language. **Auto-detect · Beta** can identify the opening language, and **Auto-switch · Beta** can check successive Danish and English turns. Both start off. Select a language explicitly for very short replies or when similar languages cause mistakes. Set the document language to Nynorsk to prefer that written form when Norwegian is detected. English preferences use the same acoustic model.
 
 ## Two ways to run the same app
 
@@ -106,7 +126,7 @@ npm start
 
 `npm start` runs the prepared launcher. From this built checkout, `npx --offline voxworks` also works.
 
-For an isolated demo, run `npm run release:pack` followed by `npm run demo` from the source checkout or `node .\demo.mjs` inside the prepared release folder. The [two-minute rehearsal](docs/DEMO.md) uses the seven archives and a separate local home.
+For an isolated demo, run `npm run release:pack` followed by `npm run demo` from the source checkout or `node .\demo.mjs` inside the prepared release folder. The [two-minute rehearsal](docs/DEMO.md) uses the ten release archives and a separate local home.
 
 ## Reference
 
@@ -122,4 +142,4 @@ For an isolated demo, run `npm run release:pack` followed by `npm run demo` from
 
 Voxworks Studio's original code is licensed under the [Apache License 2.0](LICENSE), matching [tinyasr v10](https://github.com/dkaraush/tinyasr/blob/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/LICENSE). Bundled libraries, fonts, models and recordings retain their [respective licenses and credits](THIRD_PARTY.md).
 
-The [public npm release 0.1.0](https://www.npmjs.com/package/voxworks/v/0.1.0) predates this change and its launcher metadata still says `UNLICENSED`.
+The [older npm release 0.1.0](https://www.npmjs.com/package/voxworks/v/0.1.0) predates this change and its launcher metadata still says `UNLICENSED`.

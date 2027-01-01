@@ -1,0 +1,23 @@
+{
+  "name": "voxworks-ort",
+  "version": "1.0.0",
+  "description": "ONNX Runtime Web 1.31.1 CPU WASM and WebGPU distribution for Voxworks Studio",
+  "license": "MIT",
+  "homepage": "https://thomasrohde.github.io/voxworks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRohde/voxworks.git",
+    "directory": "packages/voxworks-ort"
+  },
+  "files": [
+    "ort.wasm.min.mjs",
+    "ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm",
+    "ort.webgpu.min.mjs",
+    "ort-wasm-simd-threaded.asyncify.mjs",
+    "ort-wasm-simd-threaded.asyncify.wasm",
+    "ThirdPartyNotices.txt",
+    "LICENSE",
+    "NOTICE.txt"
+  ]
+}

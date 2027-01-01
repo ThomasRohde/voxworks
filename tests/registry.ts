@@ -14,7 +14,9 @@ interface Entry {
   integrity: string
   dependencies: Record<string, string>
 }
-export const release = resolve('artifacts/release')
+import manifest from '../package.json' with { type: 'json' }
+export const release = resolve('artifacts/release-' + manifest.version)
+export const packageCount = Object.keys(manifest.dependencies).length + 1
 export const npm = process.env.npm_execpath!
 export const npx = npm ? join(dirname(npm), 'npx-cli.js') : ''
 export async function environment(dir: string, registry: string) {
@@ -56,23 +58,41 @@ export async function environment(dir: string, registry: string) {
   }
 }
 // A read-only npm registry for unpublished tarballs. No upstream proxy, no publish route.
-export async function registry(dir: string) {
+export async function registry(dir: string, previous?: string) {
   if (!npm) throw new Error('Invoke through npm run test:package')
   const packages: Entry[] = JSON.parse(await readFile(join(release, 'packages.json'), 'utf8'))
   const current = packages.find((p) => p.name === 'voxworks')!
+  // For migration tests expose the real earlier distribution, including
+  // its original dependencies. Never synthesize a downgrade or change an SRI.
+  let old: Entry | undefined
+  if (previous) {
+    if (!/^\d+\.\d+\.\d+$/.test(previous)) throw Error('Invalid baseline version')
+    const prior: Entry[] = JSON.parse(await readFile(join('tests/diarization', previous + '.json'), 'utf8'))
+    old = prior.find((p) => p.name === 'voxworks' && p.version === previous)
+    if (!old) throw Error('Missing published package for ' + previous)
+    for (const entry of prior.filter((p) => p.name !== 'voxworks')) {
+      if (
+        !packages.some(
+          (p) => p.name === entry.name && p.version === entry.version && p.integrity === entry.integrity,
+        )
+      )
+        throw Error('Published dependency mismatch ' + entry.file)
+    }
+    packages.push(old)
+  }
   const requests: string[] = []
   const stage = join(dir, 'registry')
   await mkdir(stage)
   // Serve exact artifacts after verifying hashes against the packing manifest.
   for (const p of packages) {
-    const filename = join(release, p.file)
+    const filename = join(release, p === old ? '../release-' + previous : '.', p.file)
     const bytes = await readFile(filename)
     if ('sha512-' + createHash('sha512').update(bytes).digest('base64') !== p.integrity)
       throw new Error('Bad artifact ' + p.file)
     await copyFile(filename, join(stage, p.file))
   }
   let origin = ''
-  let latest = current.version
+  let latest = old?.version ?? current.version
   const server = createServer((req, res) => {
     const path = decodeURIComponent(req.url!.slice(1)).split('?')[0]
     requests.push(path)
@@ -167,5 +187,17 @@ export async function registry(dir: string) {
     })
     return latest
   }
-  return { requests, origin, env, packages, upgrade, close: () => close(server), version: current.version }
+  const promote = () => {
+    latest = current.version
+  }
+  return {
+    requests,
+    origin,
+    env,
+    packages,
+    upgrade,
+    promote,
+    close: () => close(server),
+    version: current.version,
+  }
 }

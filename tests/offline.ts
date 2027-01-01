@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { environment, release, npx, npm } from './registry.ts'
+import { environment, release, npx, npm, packageCount } from './registry.ts'
 import { browser, button, ready, scratch, listen, close } from './harness.ts'
 import { packAsset } from '../shared/languages.ts'
 
@@ -29,7 +29,7 @@ const cli = (...args: string[]) => run(npx, ['--offline', 'voxworks', ...args])
 try {
   const entries: { file: string }[] = JSON.parse(await readFile(join(release, 'packages.json'), 'utf8'))
   const archives = entries.map((e) => join(release, e.file))
-  assert.equal(archives.length, 7)
+  assert.equal(archives.length, packageCount)
   console.log(
     run(npm, [
       'install',

@@ -71,6 +71,7 @@ export function SoundcheckDialog({ close }: { close: () => void }) {
         ))}
       </div>
       <div className="check-intro">
+        <strong>{t('bilingual')}</strong>
         <p>{t(usingMic ? 'readIntro' : 'sampleIntro')}</p>
         {usingMic && (
           <div className="check-prompts">

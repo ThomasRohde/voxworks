@@ -3,7 +3,8 @@ import type { Detected } from './asr.ts'
 import type { Locale } from './languages.ts'
 
 // Keep the first ambiguous vowel from setting the language for the whole call.
-// The probability is over all tinyLID languages, not just the available packs.
+// This score comes from tinyLID's restricted candidate set, which may
+// allocate probability to other languages as well. It is not word confidence.
 export class LanguageGate {
   private last?: Locale
   private attempts = 0
@@ -19,6 +20,40 @@ export class LanguageGate {
     this.last = result.language
     this.attempts++
     return result.probability >= (first ? 0.7 : 0.9) || agrees || this.attempts >= 3
+  }
+}
+
+// A soft pause can be the middle of an accented sentence. Give a
+// conflicting short vote one more look before changing the decoder.
+export class BilingualGate {
+  private previous?: Detected
+  private tentative = false
+
+  choose(
+    result: Detected,
+    length: number,
+    final: boolean,
+  ): { language: Locale; probability?: number } | undefined {
+    const prior = this.previous
+    const changed = prior && prior.language !== result.language
+    if (!final && changed && result.probability < 0.9 && length < rate * 5.6) return
+    // A weak reversal after a clear identification gets one continuation.
+    // The opposing vote is not a probability for the language we keep.
+    if (!final && changed && prior.probability >= 0.8 && result.probability < 0.7) {
+      this.reset()
+      this.tentative = true
+      return { language: prior.language }
+    }
+    this.tentative = result.probability < 0.85 && (!prior || !!changed)
+    this.previous = result
+    return result
+  }
+  get needsConfirmation() {
+    return this.tentative
+  }
+  reset() {
+    this.previous = undefined
+    this.tentative = false
   }
 }
 

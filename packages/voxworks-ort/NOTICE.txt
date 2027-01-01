@@ -1,0 +1,6 @@
+ONNX Runtime Web 1.31.1 · MIT License · Copyright (c) Microsoft Corporation
+https://www.npmjs.com/package/onnxruntime-web/v/1.31.1
+https://github.com/microsoft/onnxruntime/tree/v1.31.1
+The CPU and WebGPU JavaScript modules and SIMD WASM binaries are unmodified files
+from the dist directory of the upstream npm archive. See LICENSE and
+ThirdPartyNotices.txt for upstream terms and third-party acknowledgements.

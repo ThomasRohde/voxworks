@@ -44,6 +44,7 @@ function scope(r: Rule, s: Studio, t: (k: string) => string) {
       r.profile ? (s.profiles.find((p) => p.id === r.profile)?.name ?? r.profile) : '',
       r.workspace ? t(r.workspace) : '',
       r.document ? t('thisDoc') : '',
+      r.near ? t('contextNear')+' “'+r.near+'”' : '',
     ]
       .filter(Boolean)
       .join(' · ') || t('global')
@@ -56,10 +57,12 @@ function RuleEditor({ rule, close, doc }: { rule: Rule; close: () => void; doc?:
   const [draft, set] = useState(rule)
   const [sample, sampleText] = useState('')
   const setValues = (patch: Partial<Rule>) => set({ ...draft, ...patch })
-  const testRule = { ...draft, from: draft.from.trim(), to: draft.to.trim(), modified: Date.now() }
+  const cue=draft.near?.trim().replace(/ +/gu,' ')||undefined
+  const safe=!cue||/^[\p{L}\p{N}\p{M}]+(?: +[\p{L}\p{M}\p{N}]+){0,3}$/u.test(cue)
+  const testRule = { ...draft, near:cue,hint:cue?false:draft.hint, from: draft.from.trim(), to: draft.to.trim(), modified: Date.now() }
   const problems = conflicts(testRule, data.rules)
   const preview = correct(
-    sample || testRule.from,
+    sample || (cue?cue+' ':'')+testRule.from,
     [testRule, ...data.rules.filter((r) => r.id !== draft.id)],
     {
       language: draft.language ?? languageOf(data),
@@ -68,7 +71,7 @@ function RuleEditor({ rule, close, doc }: { rule: Rule; close: () => void; doc?:
       document: draft.document,
     },
   )
-  const valid = testRule.from && testRule.to && testRule.from !== testRule.to
+  const valid = safe&&testRule.from && testRule.to && testRule.from !== testRule.to
   const language = doc?.sections[doc.index].language ?? languageOf(data)
   return (
     <Dialog title={t(doc ? 'remember' : exists ? 'editRule' : 'newRule')} close={close}>
@@ -200,11 +203,17 @@ function RuleEditor({ rule, close, doc }: { rule: Rule; close: () => void; doc?:
             </Row>
           </>
         )}
+        <label>
+          {t('contextOnly')}
+          <input value={draft.near??''} placeholder={t('contextExample')} maxLength={80}
+            onChange={e=>setValues({near:e.target.value})} autoComplete="off" spellCheck={false}/>
+          {safe?<small>{t('contextNearby')}</small>:<small className="danger" role="alert">{t('contextCueError')}</small>}
+        </label>
         <Row label={t('useHint')} note={t('useHintDetail')}>
           <Toggle
             label={t('useHint')}
-            checked={!!draft.hint}
-            disabled={testRule.to.length > 100}
+            checked={!!testRule.hint}
+            disabled={!!cue || testRule.to.length > 100}
             change={(hint) => setValues({ hint })}
           />
         </Row>
@@ -325,7 +334,7 @@ export function Lexicon() {
     (r) =>
       (filter === 'all' || filter === r.kind || (filter === 'disabled' && !r.enabled)) &&
       (!lang || !r.language || r.language === lang) &&
-      [r.from, r.to].some((v) => v.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
+      [r.from, r.to, r.near??''].some((v) => v.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
   )
   const groups = useMemo(() => {
     const map = new Map<string, Rule[]>()

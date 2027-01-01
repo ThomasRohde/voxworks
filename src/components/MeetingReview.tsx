@@ -5,7 +5,10 @@ import { cues, excerpts, meetingNote, type Cue, type Excerpt } from '../../share
 import { useStudio, openDoc, notify, panel } from '../store.ts'
 import { registerMessages, useText } from '../i18n.ts'
 import labels from '../locales/meeting-review.txt?raw'
-import { Dialog } from './ui.tsx'
+import { Dialog, Picker } from './ui.tsx'
+import { sheetFor } from '../../shared/speakers/document.ts'
+import { speakersDuring } from '../../shared/speakers/transcript.ts'
+import { describe } from '../../shared/speakers/transcript.ts'
 import { usePlayback } from './Playback.tsx'
 
 registerMessages(labels)
@@ -19,6 +22,15 @@ export function MeetingReview({ doc }: { doc: Doc }) {
   const [query, search] = useState('')
   const [selected, select] = useState(() => new Set<string>())
   const [clip, setClip] = useState<Excerpt>()
+  const [checked, confirm] = useState<Record<string, { mode: string; owner: string }>>({})
+  const sheet = sheetFor(doc)
+  function attribution(row: Excerpt) {
+    if (!sheet || row.start === undefined || row.end === undefined) return ''
+    const turns = speakersDuring(sheet, row.start, row.end)
+    const ids = [...new Set(turns.map((t) => t.speaker))]
+    const check = turns.some((t) => t.uncertain || t.overlap)
+    return ids.length ? describe(sheet, ids, t) + (check ? ' · ' + t('checkSpeaker') : '') : ''
+  }
   const first = doc.sections[0]
   const file = doc.kind === 'transcribe'
   const { audio, track } = usePlayback(
@@ -29,6 +41,9 @@ export function MeetingReview({ doc }: { doc: Doc }) {
   )
   const all = useMemo(() => excerpts(doc), [doc])
   const picked = all.filter((row) => selected.has(row.id))
+  const unconfirmed = picked.some(
+    (row) => checked[row.id]?.mode === 'reviewAction' && !checked[row.id].owner.trim(),
+  )
   const rows = all.filter((row) => row.text.toLowerCase().includes(query.trim().toLowerCase()))
   const match = (row: Excerpt, f: Filter) =>
     f === 'all' || (f === 'selected' ? selected.has(row.id) : row.categories.includes(f))
@@ -73,8 +88,19 @@ export function MeetingReview({ doc }: { doc: Doc }) {
     })
   }
   function create() {
-    if (!picked.length || busy) return
-    openDoc(meetingNote(doc, activeProfile(data), t('meetingNote'), picked))
+    if (!picked.length || busy || unconfirmed) return
+    const reviewed = picked.map((row) => {
+      const item = checked[row.id]
+      const source = attribution(row)
+      const mark =
+        item?.mode === 'reviewDecision'
+          ? t('decisionConfirmed')
+          : item?.mode === 'reviewAction'
+            ? t('actionConfirmed') + ' · ' + t('reviewOwner') + ' — ' + item.owner.trim()
+            : ''
+      return { ...row, text: [source, row.text, mark].filter(Boolean).join(' — ') }
+    })
+    openDoc(meetingNote(doc, activeProfile(data), t('meetingNote'), reviewed))
   }
   return (
     <Dialog wide title={t('meetingReview')}>
@@ -125,6 +151,10 @@ export function MeetingReview({ doc }: { doc: Doc }) {
             row.start !== undefined &&
             row.start >= track.offset &&
             row.start < track.offset + track.duration
+          const source = attribution(row)
+          const item = checked[row.id] ?? { mode: 'quoteOnly', owner: '' }
+          const set = (change: Partial<typeof item>) =>
+            confirm((prev) => ({ ...prev, [row.id]: { ...item, ...change } }))
           return (
             <div key={row.id} className="quote" data-selected={selected.has(row.id)}>
               <label>
@@ -145,10 +175,35 @@ export function MeetingReview({ doc }: { doc: Doc }) {
                   ) : (
                     <time>{clock(row.start)}</time>
                   ))}
+                {source && <small>{source}</small>}
                 {row.categories.map((k: Cue) => (
                   <small key={k}>{label(k)}</small>
                 ))}
               </div>
+              {selected.has(row.id) && (
+                <div className="quote-confirm">
+                  <Picker
+                    label={t('quoteOnly')}
+                    value={item.mode}
+                    change={(mode) => set({ mode })}
+                    options={['quoteOnly', 'reviewDecision', 'reviewAction'].map((value) => ({
+                      value,
+                      name: t(value),
+                    }))}
+                  />
+                  {item.mode === 'reviewAction' && (
+                    <input
+                      aria-label={t('reviewOwner')}
+                      placeholder={t('reviewOwner')}
+                      autoComplete="off"
+                      maxLength={100}
+                      required
+                      value={item.owner}
+                      onChange={(e) => set({ owner: e.target.value })}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
@@ -166,7 +221,7 @@ export function MeetingReview({ doc }: { doc: Doc }) {
         <button className="bordered" onClick={() => panel()}>
           {t('cancel')}
         </button>
-        <button className="primary" disabled={busy || !picked.length} onClick={create}>
+        <button className="primary" disabled={busy || !picked.length || unconfirmed} onClick={create}>
           <FilePlus2 />
           {t('makeNote')}
         </button>

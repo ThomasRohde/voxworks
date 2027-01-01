@@ -1,0 +1,71 @@
+{
+  "mirror": "7f02c43a14eff6d4dea0a4f8099f1ca48eb163b8",
+  "ort": "1.31.1",
+  "ortIntegrity": "sha512-5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==",
+  "files": {
+    "segmentation-3.0.onnx": {
+      "path": "segmentation-3.0.onnx",
+      "file": "engine/segmentation-3.0.bin",
+      "size": 5916343,
+      "sha256": "eb94e5e2e6b336e8411318145cd4303bf285ea8b79637dfef3400553ac3647f4",
+      "package": "voxworks-segmentation",
+      "version": "1.0.0"
+    },
+    "embedding-resnet34.onnx": {
+      "path": "embedding-resnet34.onnx",
+      "file": "engine/embedding-resnet34.bin",
+      "size": 26544828,
+      "sha256": "44b3f7484f7aa8fb169123626de388100ae3fa95c0cd09421fa3ae40d434e2fd",
+      "package": "voxworks-embedding",
+      "version": "1.0.0"
+    },
+    "ort.wasm.min.mjs": {
+      "path": "ort.wasm.min.mjs",
+      "file": "engine/ort.wasm.min.js",
+      "size": 53725,
+      "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    },
+    "ort-wasm-simd-threaded.mjs": {
+      "path": "ort-wasm-simd-threaded.mjs",
+      "file": "engine/ort-wasm-simd-threaded.js",
+      "size": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    },
+    "ort-wasm-simd-threaded.wasm": {
+      "path": "ort-wasm-simd-threaded.wasm",
+      "file": "engine/ort-wasm-simd-threaded.wasm",
+      "size": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    },
+    "ort.webgpu.min.mjs": {
+      "path": "ort.webgpu.min.mjs",
+      "file": "engine/ort.webgpu.min.js",
+      "size": 70742,
+      "sha256": "329cd956772397a1aedd668e911195d39afefb182f6fc14aafa4f08ac8d8f379",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    },
+    "ort-wasm-simd-threaded.asyncify.mjs": {
+      "path": "ort-wasm-simd-threaded.asyncify.mjs",
+      "file": "engine/ort-wasm-simd-threaded.asyncify.js",
+      "size": 53457,
+      "sha256": "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    },
+    "ort-wasm-simd-threaded.asyncify.wasm": {
+      "path": "ort-wasm-simd-threaded.asyncify.wasm",
+      "file": "engine/ort-wasm-simd-threaded.asyncify.wasm",
+      "size": 28747738,
+      "sha256": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec",
+      "package": "voxworks-ort",
+      "version": "1.0.0"
+    }
+  }
+}

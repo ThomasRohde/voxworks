@@ -1,0 +1,10 @@
+Speaker segmentation 3.0 · MIT License · Copyright (c) 2023 CNRS
+Model by the pyannote team. See LICENSE. Plaquet & Bredin, Powerset multi-class
+cross entropy loss for neural speaker diarization, Interspeech 2023.
+https://huggingface.co/pyannote/segmentation-3.0
+https://huggingface.co/pyannote/segmentation-3.0/blob/main/LICENSE
+
+Public ONNX export by briox (Brieuc Lambert) from
+https://huggingface.co/briox/diarization-js-community-1/tree/7f02c43a14eff6d4dea0a4f8099f1ca48eb163b8
+The exporter identifies this artifact as MIT. Voxworks redistributes that
+export unchanged. No gated checkpoints, pipeline code or PLDA are included.

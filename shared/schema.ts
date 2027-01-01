@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { flags } from './quality/evidence.ts'
+import { presets } from './quality/window.ts'
 import { locales, type Locale } from './languages.ts'
 
 const key = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)
@@ -9,14 +11,23 @@ export const locale = z.custom<Locale>(
 )
 export const workspace = z.enum(['dictate', 'transcribe', 'debrief', 'interview'])
 export type Workspace = z.infer<typeof workspace>
+const pairPreference = z.strictObject({
+  enabled: z.boolean(),
+  side: z.enum(['da', 'en']),
+  english: z.enum(['en-GB', 'en-US']),
+})
+export type PairPreference = z.infer<typeof pairPreference>
 export const profileSchema = z.strictObject({
   id: key,
   name: label,
   recognition: z.union([locale, z.literal('auto')]),
+  // Only an explicit Beta choice records its previous manual language.
+  autoFallback: locale.optional(),
+  languagePair: pairPreference.optional(),
   language: locale,
   target: locale,
   microphone: z.string().max(512).default(''),
-})
+}).transform(p => p.recognition === 'auto' && !p.autoFallback ? { ...p, recognition: p.language } : p)
 export type Profile = z.infer<typeof profileSchema>
 export const settingsSchema = z.strictObject({
   ui: locale,
@@ -29,6 +40,9 @@ export const settingsSchema = z.strictObject({
   active: z.partialRecord(workspace, key),
   model: z.string().max(160).default(''),
   account: z.string().max(160).default(''),
+  speakers: z.boolean().optional(),
+  performance: z.enum(['auto', 'gpu', 'cpu']).optional(),
+  quality: z.enum(presets).optional(),
 })
 export type Settings = z.infer<typeof settingsSchema>
 
@@ -52,6 +66,7 @@ export const ruleSchema = z.strictObject({
   uses: z.number().int().nonnegative(),
   modified: z.number().nonnegative(),
   hint: z.boolean().optional(),
+  near: z.string().trim().min(1).max(80).regex(/^[\p{L}\p{N}\p{M}]+(?: +[\p{L}\p{M}\p{N}]+){0,3}$/u).optional(),
 })
 export type Rule = z.infer<typeof ruleSchema>
 export const historySchema = z.strictObject({
@@ -72,6 +87,16 @@ const wordSchema = z.object({
   end: z.number(),
   join: z.boolean().optional(),
 })
+const readingSchema=z.strictObject({
+  id:key,start:z.number().nonnegative(),end:z.number().positive(),
+  language:locale,from:z.string().max(8000),words:z.array(wordSchema).max(128),
+  alternative:z.strictObject({language:locale,words:z.array(wordSchema).min(1).max(128)}).optional(),
+  flags:z.array(z.enum(flags)).min(1).max(flags.length),
+  state:z.enum(['open','changed','confirmed','corrected','dismissed']),
+  reason:z.enum(['language','omission','audio','disagreement']).optional(),
+  applied:z.string().max(8000).optional(),previous:z.string().max(8000).optional(),
+  lead:z.string().max(64).optional(),trail:z.string().max(64).optional()
+}).refine(r=>r.end>r.start && r.end-r.start<=32)
 export const sectionSchema = z.strictObject({
   id: key,
   prompt: z.string(),
@@ -86,8 +111,60 @@ export const sectionSchema = z.strictObject({
   language: locale.optional(),
   ai: z.string().optional(),
   skipped: z.boolean().optional(),
+  languageRuns:z.array(z.strictObject({start:z.number().nonnegative(),language:locale}))
+    .min(2).refine(rows=>rows.every((r,i)=>i===0?r.start===0:r.start>rows[i-1].start)).optional(),
+  clockGapMs:z.number().int().positive().optional(),
+  evidence: z.array(readingSchema).max(1500).refine(unique).optional(),
 })
 export type Section = z.infer<typeof sectionSchema>
+const speakerKey = key.refine((id) => !Object.hasOwn(Object.prototype, id))
+const turnSchema = z
+  .strictObject({
+    start: z.number().nonnegative(),
+    end: z.number().positive(),
+    source: z.enum(['mic', 'shared', 'file', 'manual']),
+    surface: z.enum(['browser', 'window', 'monitor']).optional(),
+    speaker: speakerKey,
+    manual: z.boolean().optional(),
+    uncertain: z.boolean().optional(),
+    overlap: z.boolean().optional(),
+  })
+  .refine(
+    (t) =>
+      t.end > t.start &&
+      (t.source !== 'manual' || t.manual === true) &&
+      (!t.surface || t.source === 'shared'),
+  )
+const speakerSheetSchema = z
+  .strictObject({
+    scope: key,
+    turns: z.array(turnSchema),
+    order: z.array(speakerKey),
+    names: z.record(
+      speakerKey,
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(64)
+        .regex(/^[^\r\n]+$/),
+    ),
+    missed: z.number().nonnegative(),
+  })
+  .refine((sheet) => {
+    const registered = new Set(sheet.order)
+    return (
+      registered.size === sheet.order.length &&
+      sheet.order.every((id) => !id.endsWith('-unknown')) &&
+      Object.keys(sheet.names).every((id) => registered.has(id)) &&
+      sheet.turns.every(
+        (t, i) =>
+          (registered.has(t.speaker) || t.speaker.endsWith('-unknown')) &&
+          (i === 0 || t.start >= sheet.turns[i - 1].start),
+      )
+    )
+  }, 'Invalid speaker references or timeline order')
+export type SpeakerSheet = z.infer<typeof speakerSheetSchema>
 export const docSchema = z
   .strictObject({
     id: key,
@@ -104,8 +181,14 @@ export const docSchema = z
     source: z.string().optional(),
     duration: z.number().nonnegative().optional(),
     incomplete: z.boolean().optional(),
+    speakers: z.array(speakerSheetSchema).optional(),
   })
   .refine((d) => d.index < d.sections.length && unique(d.sections), 'Invalid document sections')
+  .refine((d) => {
+    if (!d.speakers?.length) return true
+    const scopes = new Set(d.kind === 'transcribe' ? [d.id] : d.sections.map((section) => section.id))
+    return d.speakers.every((sheet) => scopes.delete(sheet.scope))
+  }, 'Duplicate or unrelated speaker timeline')
 export type Doc = z.infer<typeof docSchema>
 function unique(rows: { id: string }[]) {
   return new Set(rows.map((r) => r.id)).size === rows.length

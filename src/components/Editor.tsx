@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import {
   Undo2,
   Redo2,
   Copy,
   Download,
+  FileText,
+  ScanSearch,
   ScanEye,
   ListChecks,
   Maximize2,
@@ -12,6 +14,7 @@ import {
   BookmarkPlus,
   Check,
 } from 'lucide-react'
+import './accuracy.css'
 import { documentText, type Doc, type Section } from '../../shared/schema.ts'
 import { useStudio, panel, notify, display, patchDoc } from '../store.ts'
 import { loopback } from '../platform/service.ts'
@@ -19,8 +22,9 @@ import { useText } from '../i18n.ts'
 import { canUndo, undo, edit } from '../editing.ts'
 import { Language, IconButton } from './ui.tsx'
 import { Recorder } from './Recorder.tsx'
+import { Conversation } from './Speakers.tsx'
 import { VocabularyButton } from './VocabularyButton.tsx'
-import { AudioReview } from './Playback.tsx'
+import { AudioReview, usePlayback } from './Playback.tsx'
 import { useCapturePhase, useLiveWords } from '../speech/controller.ts'
 
 export const selection = { id: '', start: 0, end: 0 }
@@ -40,6 +44,15 @@ export function EditorBar({ doc, extra }: { doc: Doc; extra?: ReactNode }) {
       <IconButton label={t('lens')} onClick={() => panel('lens')}>
         <ScanEye />
       </IconButton>
+      {doc.sections.some(s=>s.words.length||s.evidence?.length)&&<button
+        type="button" className={'qa-open'+(doc.sections.some(s=>s.evidence?.some(e=>e.state==='open'||e.state==='changed'))?' has-issue':'')}
+        disabled={busy} aria-label={t('accuracy')} title={t('accuracy')}
+        onClick={()=>{
+          document.querySelectorAll('audio').forEach(audio=>audio.pause())
+          panel('accuracy')
+        }}>
+        <ScanSearch/><span>{t('accuracy')}</span>
+      </button>}
       {loopback && (
         <IconButton label="Copilot" disabled={busy} onClick={() => panel('copilot')}>
           <Sparkles />
@@ -78,9 +91,10 @@ export function EditorBar({ doc, extra }: { doc: Doc; extra?: ReactNode }) {
       >
         <Copy />
       </IconButton>
-      <button className="small bordered" onClick={() => panel('export')}>
-        <Download />
-        {t('export')}
+      <button className="small bordered doc-export" onClick={() => panel('export')}
+        aria-label={t('export')} title={t('export')}>
+        <Download aria-hidden="true"/>
+        <span>{t('export')}</span>
       </button>
     </div>
   )
@@ -89,11 +103,16 @@ export function Heading({ doc }: { doc: Doc }) {
   const t = useText()
   const { data } = useStudio()
   const live = useLiveWords()
-  const count = doc.sections.reduce(
-    (n, p, i) => n + ((p.text + (i === doc.index ? live : '')).match(/\S+/gu)?.length ?? 0),
-    0,
+  const committed = useMemo(
+    () => doc.sections.reduce((n, p) => n + (p.text.match(/\S+/gu)?.length ?? 0), 0),
+    [doc.sections],
   )
-  const date = new Intl.DateTimeFormat(data.settings.ui, { dateStyle: 'long' }).format(doc.created)
+  const continuing = /^\S/u.test(live) && /\S$/u.test(doc.sections[doc.index].text)
+  const count = committed + (live.match(/\S+/gu)?.length ?? 0) - Number(continuing)
+  const date = useMemo(
+    () => new Intl.DateTimeFormat(data.settings.ui, { dateStyle: 'long' }).format(doc.created),
+    [data.settings.ui, doc.created],
+  )
   return (
     <div className="doc-heading">
       <input
@@ -107,6 +126,10 @@ export function Heading({ doc }: { doc: Doc }) {
       <div className="metadata">
         <span>{date}</span>
         <b>·</b>
+        <span className="document-preference" title={t('documentLanguage')}>
+          <FileText size={14} aria-hidden="true" />
+          <span>{t('documentLanguage')}</span>
+        </span>
         <Language
           label={t('documentLanguage')}
           compact
@@ -238,17 +261,35 @@ export function Writing({
     </div>
   )
 }
+export function RecordedAnswer({ doc }: { doc: Doc }) {
+  const section = doc.sections[doc.index]
+  const { busy, data } = useStudio()
+  const enabled = !busy && data.settings.saveAudio
+  const player = usePlayback(section.id, section.audioId, undefined, section.audioOffset, enabled)
+  const track = enabled ? player.track : undefined
+  return (
+    <>
+      <Conversation
+        doc={doc}
+        time={track ? player.time : -1}
+        seek={track ? player.seek : undefined}
+        playableFrom={track?.offset}
+      >
+        <Writing doc={doc} section={section} key={section.id} />
+      </Conversation>
+      <Remember />
+      {enabled && <AudioReview section={section} player={player} />}
+    </>
+  )
+}
 export function Dictate({ doc }: { doc: Doc }) {
   const section = doc.sections[0]
-  const { busy, data } = useStudio()
   return (
     <main className="workspace">
       <EditorBar doc={doc} extra={<VocabularyButton meeting />} />
       <div className="page">
         <Heading doc={doc} />
-        <Writing doc={doc} section={section} key={section.id} />
-        <Remember />
-        {!busy && data.settings.saveAudio && <AudioReview section={section} />}
+        <RecordedAnswer doc={doc} key={section.id} />
       </div>
       <Recorder doc={doc} />
     </main>

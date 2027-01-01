@@ -4,9 +4,11 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { browser, scratch } from './harness.ts'
 
+const study=process.argv.includes('--study')
+const directory=study?'docs/study':'docs/diagrams'
 const tmp = await scratch()
 try {
-  const sources = (await readdir('docs/diagrams')).filter((p) => p.endsWith('.dd')).sort()
+  const sources = (await readdir(directory)).filter((p) => p.endsWith('.dd')).sort()
   assert(sources.length > 0)
   await mkdir('artifacts', { recursive: true })
   const { page, context, requests, errors } = await browser(join(tmp.dir, 'diagrams'))
@@ -15,7 +17,7 @@ try {
     const rendered = []
     for (const source of sources) {
       const id = source.slice(0, -3)
-      await page.goto(pathToFileURL(resolve('docs/diagrams', id + '.svg')).href)
+      await page.goto(pathToFileURL(resolve(directory, id + '.svg')).href)
       await page.evaluate(() => document.fonts.ready)
       const doc = await page.evaluate(() => {
         const svg = document.querySelector('svg')!
@@ -40,7 +42,7 @@ try {
     const external = requests.filter((u) => /^https?:/.test(u))
     assert.deepEqual(external, [])
     assert.deepEqual(errors, [])
-    await writeFile('artifacts/diagrams.json', JSON.stringify({ rendered, external }, null, 2) + '\n')
+    await writeFile(study?'artifacts/study-diagrams.json':'artifacts/diagrams.json', JSON.stringify({ rendered, external }, null, 2) + '\n')
   } finally {
     await context.close()
   }

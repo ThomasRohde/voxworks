@@ -1,0 +1,29 @@
+{
+  "fixedAt": "2026-12-31 20:44:11 UTC",
+  "method": "Fixed 0.3.0 acoustic rule tested against frozen 0.2.0. No new parameter search on confirmation data.",
+  "background": "An initial development signal did not meet the two-correction rule on 24 Swedish validation cases. Only two cases had a wrong start. One was corrected and its word edit count stayed the same. Preserve that negative result independently.",
+  "selection": "First 160 unexposed train prompts per language in archive order, Swedish followed by Norwegian Bokmål. Require unique prompt IDs across both plus all stages of the main study including the independent 900-utterance reserve. Exclude earlier exercise material. Reader disjointness is unknown.",
+  "label": "confirm",
+  "languages": [
+    "sv-SE",
+    "nb-NO"
+  ],
+  "modes": [
+    "auto"
+  ],
+  "version": [
+    "0.2.0",
+    "0.3.0"
+  ],
+  "speech": "Single-thread WASM at 16 kHz. Actual automatic language and live recognition. No hints, no event reuse, no overrides or vocabulary rules.",
+  "decision": "The small screen failed. Retain the rule for the main study only with independent confirmation of at least two net corrected Swedish starts, a Swedish WER gain of 2 percentage points or more with a paired 95% interval wholly below zero, no net increase in Norwegian startup errors, no Norwegian deterioration above 0.5 points and zero failed observations. Do not select by pooled data or refit this rule on the new recordings. These conditions do not establish release readiness.",
+  "promised": "Ordinary matched evaluation and separate reserve remain necessary. Include negative results. Never add these clips to either set.",
+  "inputs": {
+    "tests/accuracy/provision-confirm.py": "4f3b3961c84ad17d16d605de9ebea69366321d3950e96c0cb1707402a26d9dbc",
+    "tests/accuracy/protocol.json": "de882cf32aceab26c444089fafe49da7a26ef2e7af4b9f0e7a9e1ad2cabf661f",
+    "shared/quality/posterior.ts": "3aa153824e26f2c30da4290fc8c4d56165358bbd509e125465bfda20fda7440a",
+    "shared/quality/selection.ts": "ff3491202a0a388c309251c5fa4806dc622ff79a48bff57dc269aaf2f3ec6eac",
+    ".scratch/paired/manifest.json": "e2de18e099f9655f0d1c5b28b2b5fdaf7e2fec927ebe6be185fa75488f734177",
+    ".scratch/paired/north/manifest.json": "8fa996ea74a5bb6c9a6cd13e53076ddff758283d180153e2a4bbc793cad1865f"
+  }
+}

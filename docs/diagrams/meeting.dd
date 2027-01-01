@@ -7,17 +7,18 @@ service speech "Local speech"
 store home "Device"
 
 opt "Before the meeting"
-  chair -> studio "Paste a short agenda"
-  studio -> chair "Suggest terms locally" return
-  chair -> studio "Pin up to 12 terms"
+  chair -> studio "Pin agenda terms"
+  chair -> studio "Enable speaker labels"
 chair -> studio "Record in DA + EN" focal
 studio -> speech "Chosen sound and terms"
 loop "As speakers take turns"
-  speech -> speech "Check for DA or EN"
-  speech -> studio "Live words and times" async
+  speech -> studio "Words and speaker turns" async
+  chair -> studio "Check names and timing"
   studio -> home "Save if enabled"
 studio -> chair "Show excerpts to check" return
 opt "Source audio available"
   chair -> studio "Replay a figure"
 chair -> studio "Choose exact sentences"
+opt "Follow-up or decision"
+  chair -> studio "Confirm decision or owner"
 studio -> home "New note if saving is on"

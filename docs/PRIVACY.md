@@ -2,7 +2,9 @@
 
 ## What the app keeps
 
-**Speech recognition is local.** The app uses tinyasr and tinyLID WebAssembly on this device. It does not call Web Speech, cloud transcription or an external model runtime. There is no app analytics collector, advertising SDK, tracking pixel or remote font.
+**Speech recognition is local.** The app runs tinyasr on this device. Language identification with tinyLID is optional in 0.3.0. Manual language selection and Language Pair skip it. The separate Soundcheck demo uses it when you choose to run the demo. It does not call Web Speech, cloud transcription or an external model runtime. There is no app analytics collector, advertising SDK, tracking pixel or remote font.
+
+The language shortcut is a key handler in the focused Studio page. It does not listen to Teams, other apps or other tabs. Pair preference and the last side are stored in the active profile. Language changes are saved with the document on the sample timeline. They do not enroll voices.
 
 The browser may enumerate available inputs. A user action is required to request microphone access. **Room audio** asks the browser to disable noise suppression, echo cancellation and automatic gain control. This can pick up other people and nearby speakers. **Voice focus** requests those filters for the current session. Device processing varies. Neither option isolates an individual speaker.
 
@@ -21,6 +23,24 @@ Pause suspends capture into the recognizer while the tracks stay open. Stop rele
 
 **Lexicon** only saves an approved correction. Deleting a rule leaves a reversible history entry until you clear history. Settings, general vocabulary and profiles persist even if you disable document retention. The service uses a previous version for recovery. A malformed file can leave a separate damaged copy for manual recovery. Interrupted writes, administrator backups, managed browser sync, crash dumps, OS paging and exported files require normal endpoint controls. Deleting app data cannot guarantee forensic erasure. Data files and browser storage are readable under the local account. Apply your organization's disk encryption, access controls and retention rules. Use an approved non-synced path for sensitive work.
 
+## Rechecking local speech in 0.3.0
+
+- **Live** has no extra review window. **Balanced** and **Precision** keep up to 12 or 20 seconds of audio in a rolling review buffer. A selected passage can briefly have a second in-memory copy in a cancellable local worker. The review buffer is cleared on pause, termination, timeout or replacement by a new turn. Normal capture and transcription queues drain separately. This does not turn on recording retention.
+- **Accuracy Lens** can retain original and alternate words, their times, selected languages, review flags and earlier wording for undo. Someone with access to a saved project or its full JSON export can read earlier wording. Correcting a transcript does not redact the original. For a limited disclosure, create a separate text export and inspect it before sharing.
+- **Listen again locally** reads a short passage only when the source is available. The file stays local. A preview is temporary until its reading is selected and saved. The built-in examples use modified copies of the bundled public samples and never request the microphone.
+- **Agenda files** are read as plain text in the browser. Review the suggestions locally. Selected terms are temporary, but their appearance in a transcript follows the document's retention policy. A rule with a nearby-word condition stores that condition. Exporting a portable 0.2 copy deliberately omits those rules and their history.
+- Local retries, alternate readings and diagnostics never invoke Copilot. The optional provider still requires explicit review and approval. See [provider controls](COPILOT.md).
+
+## Optional speaker labels
+
+**Speakers** starts off. Enable it before a recording or import. The setting persists. Studio computes short-lived voice features on the device and discards the speaker bank when the worker ends. No cross-meeting enrolment or directory lookup occurs. A new take starts fresh even in an existing document. Names entered by hand, anonymous labels, times, lane, uncertainty and overlap can accompany the document. These labels and even a transcript without names can be sensitive. Use session-only documents for material you should not keep.
+
+Only user-selected text goes to an explicitly enabled provider. Do not copy attributed passages to a service without approval.
+
+Local performance checks use generated tones and noise. Auto evaluates the current device inside the browser. Settings shows the most recent check, including the adapter vendor and architecture if the browser supplies them. The app keeps this information in memory, excludes it from documents and sends no benchmarks. CPU only skips GPU setup. Administrative policy can limit either capture or hardware acceleration.
+
+Multiple voices can share one source. Speaker labels are fallible. Simultaneous voices share one transcript. Check the original audio, if available, and confirm names, commitments and owners before sharing. A recording indicator inside Voxworks cannot notify people in other apps.
+
 ## Meeting preparation and review
 
 - **Soundcheck** uses either the bundled exercise or an explicit mic test. The app discards the result when you leave it and never records a document or a WAV for that test. The sample plays through the selected system output. Use headphones near a live meeting.
@@ -37,7 +57,7 @@ Follow your organisation’s rules and get permission from the people involved b
 | --- | --- |
 | Microphone | Only the chosen microphone. Room audio is the initial mode. |
 | System audio | The sound shared in the browser chooser. No microphone request. A Teams tab with tab audio limits what you share. Entire screen with system audio can include notifications and unrelated apps. |
-| Mic + system audio | A mono mix of the share and the microphone. Voice focus is the initial mic mode unless you already chose a mode. Use headphones to prevent speaker bleed. The mic button beside the two meters mutes only the Voxworks microphone. |
+| Mic + system audio | Separate microphone and share lanes on one clock for speaker labels. The transcript and any retained WAV use the echo-checked mono mix. Voice focus is the initial mic mode unless you already chose a mode. Use headphones to prevent speaker bleed. The mic button beside the two meters mutes only the Voxworks microphone. |
 
 The [browser sharing API](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) requires a new selection each time. Audio availability varies by browser, operating system and [managed Edge policy](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/screencaptureallowed). Voxworks immediately stops the required video track and never reads or saves screen frames. A share with no audio track stops before the microphone request. Ending the share ends the whole take. Reloading returns the input selector to Microphone and never starts a recording.
 

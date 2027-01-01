@@ -1,0 +1,13 @@
+WeSpeaker VoxCeleb ResNet34-LM · Creative Commons Attribution 4.0 International
+Model by the WeSpeaker project (Wang et al.), trained on VoxCeleb2 Dev.
+https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM
+WeSpeaker model wrapped by the pyannote team
+https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM
+Public ONNX conversion by briox (Brieuc Lambert)
+https://huggingface.co/briox/diarization-js-community-1/tree/7f02c43a14eff6d4dea0a4f8099f1ca48eb163b8
+
+The exported model takes filter-bank features and returns a 256-dimensional
+embedding. Voxworks distributes this conversion unchanged under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+See LICENSE for the full licence and disclaimer of warranties. No affiliation
+or endorsement by the creators is implied. No training recordings are included.

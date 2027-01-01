@@ -850,6 +850,11 @@ kbd {
   color: var(--dim);
   margin-top: 3px;
 }
+.share-actions {display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
+.share-guide .link.share-help {margin:0 0 2px;color:var(--ink);font-weight:550}
+.share-help[aria-expanded=true] svg {transform: rotate(180deg)}
+.practice-link {color:var(--accent);font-weight:550;text-underline-offset:3px;white-space:nowrap}
+.practice-link svg {width:14px;height:14px;vertical-align:-2px}
 .share-guide > svg {
   color: var(--accent);
   margin-top: 1px;
@@ -951,6 +956,20 @@ kbd {
 }
 .live p {
   margin: 0;
+}
+.live-quiet,
+.live-lag {
+  color: var(--danger);
+  font-weight: 500;
+}
+.live-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.live-quiet svg {
+  flex-shrink: 0;
 }
 .focus .page {
   padding-top: 7vh;
@@ -1518,6 +1537,7 @@ dialog::backdrop {
     padding: 6px 2px;
     gap: 4px;
   }
+  .share-actions {width:100%;flex-direction:row-reverse;justify-content:space-between;align-items:center;flex-wrap:wrap}
   .share-guide > svg,
   .deck-base .divider {
     display: none;
@@ -2643,4 +2663,123 @@ dialog::backdrop {
   .guided .guide-progress {
     padding: 5px 0;
   }
+}
+
+/* The pair stays inside the transport, including in compact recording mode. */
+.input-language.with-pair,
+.deck .hand-switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 2px;
+  align-content: center;
+  align-items: center;
+}
+.input-language.with-pair .picker {max-width: 100%}
+.pair-enable {
+  grid-column: 2;
+  justify-self: start;
+  gap: 7px;
+  padding: 3px 4px;
+  font-size: .79rem;
+  color: #c6d1ca;
+  white-space: nowrap;
+}
+.pair-enable span {color: #fbfcf8; font-weight: 600}
+.deck .pair-enable:hover:enabled,
+.deck .hand-switch button:hover:enabled:not([aria-pressed=true]) {background: #ffffff20}
+.deck .hand-switch {
+  grid-template-columns: minmax(0,auto) auto;
+  gap: 2px 6px;
+  flex: none;
+  max-width: none;
+}
+.hand-switch .language-lock {padding: 3px; justify-content: center}
+.hand-switch .pair-choose {font-weight: 600; min-width: 38px; min-height: 32px}
+.hand-switch .pair-swap {padding: 5px 7px; color:#e4e9e5; border-radius: 6px; min-height: 32px}
+.pair-swap kbd {
+  background: #2a302c;
+  box-shadow: inset 0 -1px 0 #53645a;
+  border: 1px solid #546158;
+  padding: 1px 4px 2px;
+  color: white;
+  font: 500 .73rem var(--mono, monospace);
+  border-radius: 5px;
+}
+.hand-switch .pair-off {color:#ced5d1; padding:6px}
+.hand-switch .pair-status {
+  grid-column: 1/-1;
+  font-size: .8rem;
+  font-weight: 500;
+  color: #c6d7ce;
+  text-align: center;
+  line-height: 1.3;
+}
+.pair-status[data-pending=true] {color: #ffcdac}
+.pair-status .sr-only {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+.auto-pair.vocab-pair {margin-top: 8px}
+@media (max-width: 660px) {
+  .deck .with-pair {grid-template-columns: minmax(0,1fr); max-width: 45%}
+  .pair-enable {grid-column:1; font-size:.73rem; gap:4px; padding:4px 0}
+  .deck .hand-switch {padding-left:6px; column-gap:2px}
+  .hand-switch .pair-choose {min-width:31px; min-height:30px}
+  .hand-switch .pair-swap {gap:4px; padding:4px}
+  .hand-switch .pair-status {font-size:.75rem}
+  .deck:has(.hand-switch) .tape {min-width:0}
+  .deck:has(.hand-switch) .led {display:none}
+}
+@media (max-width: 450px) {
+  .deck:has(.hand-switch) {display:grid; grid-template-columns:auto minmax(0,1fr); row-gap:8px; padding:10px 14px}
+  .deck:has(.hand-switch) .hand-switch {
+    grid-column:1/-1;
+    display:flex;
+    border-left:0;
+    border-top:1px solid #485048;
+    padding:8px 0 0;
+    gap:6px;
+  }
+  .deck:has(.hand-switch) .led {display:flex}
+  .deck .hand-switch .pair-status {margin-inline-start:auto; text-align:end}
+  .deck .with-pair {max-width: 49%}
+}
+@media (max-width: 359px) {
+  .deck .pair-enable {flex-wrap:wrap; white-space:normal; justify-content:start}
+  .deck:has(.with-pair) .led {display:none}
+  .deck:has(.with-pair) {gap:6px; padding-inline:10px}
+  .deck .hand-switch .pair-off {padding:4px}
+}
+
+/* An incoming turn can be transcribed before the previous sentence settles. */
+.pair-preview {
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  font: 1.05rem/1.35 var(--prose);
+  border-inline-start: 2px solid var(--accent, #f6521c);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pair-preview span {
+  font: 600 .78rem/1.4 var(--sans, system-ui, sans-serif);
+  margin-right: .4rem;
+}
+
+.metadata .document-preference { display:inline-flex; gap:5px; align-items:center; margin-right:-6px }
+@media (max-width: 880px) {
+  .metadata .document-preference span { display:none }
+  .metadata .document-preference { margin-right:-3px }
+}
+@media (max-width: 450px) {
+  .editor-bar { flex-wrap:wrap }
+  .editor-bar .divider, .doc-export span { display:none }
+  .editor-bar .icon { width:30px; height:34px }
+  .editor-bar .doc-export { padding-inline:7px; margin-left:3px }
 }

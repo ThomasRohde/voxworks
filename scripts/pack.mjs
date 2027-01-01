@@ -3,8 +3,11 @@ import { writeFile, mkdir, readFile, copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import manifest from '../package.json' with { type: 'json' }
+import { standaloneGuide } from './standalone-demo.mjs'
 import lock from '../shared/assets.json' with { type: 'json' }
-const out = resolve('artifacts/release')
+import speakers from '../shared/speaker-assets.json' with { type: 'json' }
+const assets = { ...lock.files, ...speakers.files }
+const out = resolve('artifacts/release-' + manifest.version)
 await mkdir(out, { recursive: true })
 const npm = process.env.npm_execpath
 if (!npm) throw new Error('Use npm run release:pack')
@@ -48,7 +51,8 @@ for (const p of reports) {
             'README.md',
             'silero.txt',
             'package.json',
-            ...Object.keys(lock.files),
+            ...(p.name === 'voxworks-ort' ? ['ThirdPartyNotices.txt'] : []),
+            ...Object.keys(assets).filter((k) => assets[k].package === p.name),
           ].includes(file),
       )
     )
@@ -68,7 +72,8 @@ for (const p of reports) {
     : [
         'LICENSE',
         'NOTICE.txt',
-        ...Object.entries(lock.files)
+        ...(p.name === 'voxworks-ort' ? ['ThirdPartyNotices.txt'] : []),
+        ...Object.entries(assets)
           .filter(([, a]) => a.package === p.name)
           .map(([key]) => key),
       ]
@@ -101,5 +106,5 @@ for (const p of reports) {
 if (entries.length !== Object.keys(manifest.dependencies).length + 1) throw new Error('Missing packages')
 await writeFile(join(out, 'packages.json'), JSON.stringify(entries, null, 2) + '\n')
 await copyFile('scripts/demo.mjs', join(out, 'demo.mjs'))
-await copyFile('docs/DEMO.md', join(out, 'DEMO.md'))
+await standaloneGuide(out)
 console.table(entries.map(({ name, version, bytes, unpacked }) => ({ name, version, bytes, unpacked })))

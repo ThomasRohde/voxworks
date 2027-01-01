@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT_SHA__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Voxworks Studio • Local speaker tests</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<a href="#report" class="skip">Skip to results</a>
+<header><div class="wrap"><strong>__MARK__ Voxworks <span>Studio</span></strong><div><span class="dot"></span> Offline report <code id="version"></code></div></div></header>
+<main id="report" class="wrap">
+<section class="intro">
+<div>
+<div class="eyebrow">Speech &amp; speaker recognition</div>
+<h1>Who spoke when?</h1>
+<p>Explore what happened when one Windows laptop transcribed conversations, separated voices and recovered from GPU failures. Every number here comes from a local test.</p>
+</div>
+<div class="scope">
+<b>Scope of the results</b>
+<p>Local candidate. No production deployment. Browser tests used a controlled tab and a synthetic microphone. No Teams call or bank data was used.</p>
+<p id="hardware"></p>
+</div>
+</section>
+<section id="gate" hidden></section>
+<nav aria-label="Test sections">
+<a href="#live">Live comparison</a><a href="#accuracy">Accuracy</a><a href="#long">Long calls</a><a href="#resilience">Recovery</a><a href="#install">Installation</a>
+</nav>
+<noscript>Enable local JavaScript for the interactive measurements or read the accompanying results in README.md.</noscript>
+<section id="live">
+<div class="row"><div><div class="eyebrow">01 / Real browser capture</div><h2>Live comparison</h2></div>
+<div class="group" role="group" aria-label="Edition for browser tests" id="editions">
+<button data-key="npx" aria-pressed="true">npx</button><button data-key="pages" aria-pressed="false">Offline Pages</button>
+</div></div>
+<div class="row"><label for="source">Test recording</label><select id="source"><option value="live">Four speakers · VoxConverse</option><option value="bilingual">Danish + English · DTU</option><option value="panel">Six speakers · DTU panel</option></select></div>
+<p id="source-note" class="hint"></p>
+<div id="items"></div>
+<p class="hint">A factor of 0.50 means processing took half the audio duration. The speaker factor includes warm-up and embedding transfers. Words, segmentation and tracking always use the CPU. WebGPU can accelerate the speaker embedding.</p>
+<details><summary>Latency, accuracy and resource use</summary><div id="full"></div></details>
+</section>
+<section id="accuracy">
+<div class="row">
+<div><div class="eyebrow">02 / Scored against references</div><h2>Where labels go wrong</h2></div>
+<div id="passes" role="group" aria-label="Choose label stage" class="group"><button data-key="live" aria-pressed="false">First labels</button><button data-key="final" aria-pressed="true">After Stop</button></div>
+</div>
+<p>Lower diarization error is better. The score counts time with missed speech, extra speech and speech attributed to the wrong voice. Overlap counts for every active reference speaker. The scorer excludes 250 ms on either side of each boundary.</p>
+<div class="key"><span class="miss">Missed</span><span class="false">Extra</span><span class="confusion">Wrong voice</span><span class="goal">Goal</span></div>
+<div id="bars"></div>
+<p class="hint">The first three groups use human-labelled AMI and VoxConverse recordings. The broadcasts do not establish how six people speaking different languages perform. The two six-language tests use the same scheduled mix before and after Opus compression. All groups here run on CPU without transcription.</p>
+<p class="hint">¹ These Danish and English tests join natural two-person conversations in a fixed order. They simulate larger calls. Each group uses two sets of voices recorded under two conditions, with approximate close-microphone references. PCM and Opus repeat the same speech.</p>
+<details><summary>Breakdown by evaluation set</summary><div id="scores"></div>
+<p class="hint">“Omit one” shows the smallest and largest pooled errors after leaving out one input at a time. A large range means a single recording can change the conclusion. This is a sensitivity check. Some recordings share speakers.</p></details>
+<h3>Danish and English word errors</h3>
+<p>Two live decoding policies, each tested on the same 128 held-out readings per language. Eight readings per stream, without speaker inference. The candidate uses the lighter policy on single-thread browsers.</p>
+<div id="word-scores"></div>
+<h3>All six languages</h3>
+<p>Thirteen short recordings check that the installed models recognise speech. Norwegian has separate Bokmål and Nynorsk references. Each comparison tests whether enabling labels in CPU only or Auto changes a word or timestamp in that edition.</p>
+<div id="languages"></div>
+<p class="hint">These are installation checks on short files. Word error counts come from imports with labels off. They cannot establish accuracy in a meeting.</p>
+</section>
+<section id="long">
+<div class="row"><div><div class="eyebrow">03 / Continuous capture</div><h2>Long calls</h2></div>
+<label>Run <select id="duration"><option value="soak">90 min · CPU only</option><option value="sustained">20 min · Prefer WebGPU</option></select></label></div>
+<p id="duration-note"></p>
+<div id="summary" class="summary"></div>
+<div class="plot">
+<div class="row"><label for="metric">Compare both editions</label>
+<select id="metric"><option value="privateMiB">Browser private memory · MiB</option><option value="rssMiB">Browser working set · MiB</option><option value="queue">Current speaker queue · seconds</option><option value="lag">Current word queue · seconds</option><option value="driftMs">Recorder drift · ms</option><option value="updates">Cumulative word updates</option></select></div>
+<div id="graph"></div>
+<label for="point" class="legend"><span>Inspect time</span><output id="values" for="point"></output></label>
+<input id="point" type="range" min="0" max="90" value="45" step="1">
+</div>
+<p class="hint">¹ Checkpoints count how often each of three repeated voices receives its most frequent label. Stable also requires a different label for each voice. Pauses and brief overlaps are intentional. This scene tests continuity over time. It cannot establish accuracy on new speakers. The lines show sampled values, with npx solid and Pages dashed. Drift compares the recorded audio clock with elapsed wall time.</p>
+<details><summary>All trace samples</summary><div id="samples"></div></details>
+</section>
+<section id="resilience">
+<div class="row"><div><div class="eyebrow">04 / Recovery during capture</div><h2>When WebGPU fails</h2></div><span id="recovery-edition" class="badge"></span></div>
+<p>In one test the harness destroyed its private GPU device. Other tests simulated unavailable features or failed requests. The system can replay one unfinished embedding on CPU. No hardware fault was induced on the laptop.</p>
+<div id="faults"></div>
+<h3>On a laptop with acceleration disabled</h3>
+<p>Edge started with its GPU disabled. Auto used the same local speaker models and an offline practice tab. The room test played different turns through a virtual microphone, then split the inputs across the microphone and the shared tab.</p>
+<div id="controls"></div>
+<h3>When the video stops</h3>
+<p>The local test player failed between two licensed readings. Studio only received audio, so the warning described the silence. The player then resumed at the interruption point. Both speakers had to appear on the same timeline.</p>
+<div id="video"></div>
+<p class="hint">These results are for a controlled VP8 and Opus video in a shared browser tab. They do not establish that YouTube playback will work on a particular device or network.</p>
+</section>
+<section id="install">
+<div class="eyebrow">05 / Installation and privacy</div>
+<h2>What arrives with npx</h2>
+<p id="pack-note"></p>
+<div id="pack-table"></div>
+<p class="hint">The registry runs on loopback for these tests. Packages use exact versions, with lifecycle scripts disabled. The Pages test installs the packs from the same origin and then shuts down its server. The published package can differ from this candidate.</p>
+<details><summary>Release fingerprints and test dates</summary><div id="hashes"></div></details>
+</section>
+</main>
+<footer><div class="wrap"><strong>Voxworks Studio</strong><span>Local measurements · No external requests</span><a href="#report">Back to top ↑</a></div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>

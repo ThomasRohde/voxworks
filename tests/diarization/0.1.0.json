@@ -1,0 +1,72 @@
+[
+  {
+    "name": "voxworks",
+    "version": "0.1.0",
+    "file": "voxworks-0.1.0.tgz",
+    "bytes": 3713789,
+    "unpacked": 5436839,
+    "integrity": "sha512-u/ThlYooB3YMzsMAwfpYmcv6gPhN8cxn0Q5DHUB9WVTKzlGXIuhltyQ8aYAduw8Seg1YweSOM2hHz4uTcQGkIw==",
+    "dependencies": {
+      "voxworks-engine": "1.0.0",
+      "voxworks-language-id": "1.0.0",
+      "voxworks-model-baltic": "1.0.0",
+      "voxworks-model-english": "1.0.0",
+      "voxworks-model-nordic": "1.0.0",
+      "voxworks-model-uralic": "1.0.0"
+    }
+  },
+  {
+    "name": "voxworks-engine",
+    "version": "1.0.0",
+    "file": "voxworks-engine-1.0.0.tgz",
+    "bytes": 3236737,
+    "unpacked": 4491850,
+    "integrity": "sha512-ogoQN6VeQtPlgIsMAJ3rccZ0gmYM/feTjAfeTuykW64NrVNl10YtBq/6YxPz+7FqrTJdtg4Y+1aANkYPHKBQZA==",
+    "dependencies": {}
+  },
+  {
+    "name": "voxworks-language-id",
+    "version": "1.0.0",
+    "file": "voxworks-language-id-1.0.0.tgz",
+    "bytes": 3885123,
+    "unpacked": 3890587,
+    "integrity": "sha512-kyPjA50lf5KcuRCJQy2/5e8BuLsfRr8WartGmFo0JTrlt57ETY1C6qcHmi960nxt+Hpm8xCPTlCuhT8vk8T3Eg==",
+    "dependencies": {}
+  },
+  {
+    "name": "voxworks-model-baltic",
+    "version": "1.0.0",
+    "file": "voxworks-model-baltic-1.0.0.tgz",
+    "bytes": 36823239,
+    "unpacked": 36820186,
+    "integrity": "sha512-NyYWvtf3UXEO3Gpl0GW8qnikOslOXvaBj9QYP3nuerybFopYVX0vll5YDLCNVp+YgqDFqscndMasbFh5LR/m4Q==",
+    "dependencies": {}
+  },
+  {
+    "name": "voxworks-model-english",
+    "version": "1.0.0",
+    "file": "voxworks-model-english-1.0.0.tgz",
+    "bytes": 33416300,
+    "unpacked": 33413479,
+    "integrity": "sha512-t6EnG+UsLjb6zrclpuAT5XA+qNs8GTldbnvcf5xB+H9OHf3+ArknTkDZyIHJDHvQ+t/n2gfKYIwZVDDgPLTLZg==",
+    "dependencies": {}
+  },
+  {
+    "name": "voxworks-model-nordic",
+    "version": "1.0.0",
+    "file": "voxworks-model-nordic-1.0.0.tgz",
+    "bytes": 38294527,
+    "unpacked": 38290832,
+    "integrity": "sha512-+pMzO18FaiYFSw9b74ZUHNZ+/GeDzNARzVlpaZ92j0HBOgYYxRsljVc4XGJEzBg67xn5KyRgOEKFa/asFtRSYw==",
+    "dependencies": {}
+  },
+  {
+    "name": "voxworks-model-uralic",
+    "version": "1.0.0",
+    "file": "voxworks-model-uralic-1.0.0.tgz",
+    "bytes": 37790483,
+    "unpacked": 37787307,
+    "integrity": "sha512-jJmtshmLFqMoPIZcNFldU7Pdd5ZJeXyXI38yJI7HNcaBEj/xppl7xkPMgV2Xnl7yzeRoBOzj6+4Vguy0rvbbRg==",
+    "dependencies": {}
+  }
+]

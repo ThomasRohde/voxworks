@@ -1,0 +1,20 @@
+{
+  "frozenAt": "2026-12-31T21:15:46Z",
+  "goal": "Compare unassisted live word error rates on an untouched second sample. Never pool the two sets, use a per-language winner or adjust the rules during either comparison.",
+  "protocol": "de882cf32aceab26c444089fafe49da7a26ef2e7af4b9f0e7a9e1ad2cabf661f",
+  "manifest": "e2de18e099f9655f0d1c5b28b2b5fdaf7e2fec927ebe6be185fa75488f734177",
+  "main": "evaluation",
+  "independent": "reserve",
+  "primaryMode": "auto",
+  "versions": [
+    "0.2.0",
+    "0.3.0"
+  ],
+  "labels": [
+    "baseline",
+    "balanced"
+  ],
+  "scope": "The initial six-language study exposed a Swedish selection issue. It informed the choice of development problem. The original evaluation is therefore a repeat for later candidate changes. Use 150 additional FLEURS prompts per language from the preregistered reserve as an independent check. Inputs and scoring are frozen before measurement. Speaker disjointness and upstream training overlap are unknown.",
+  "methodology": "Use protocol.json thresholds unchanged and report their status in both studies. Report paired percentile intervals, adverse per-language differences, the frequency of better and worse clips, failure counts, actual language choices and CPU costs. Keep computed recognition differences and language choices separate. A 95% interval crossing zero gives inconclusive direction. Clip sampling uncertainty does not account for policy selection or timing variability.",
+  "release": "A matched study is never sufficient for release. Keep the 0.2.0 comparator internal. Preserve known misses for review. No automatic release."
+}

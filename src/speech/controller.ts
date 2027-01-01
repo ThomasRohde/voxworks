@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from 'react'
-import { Job } from './client.ts'
+import { pairLanguage } from '../../shared/language-pair.ts'
+import { Job, type SpeechOptions } from './client.ts'
+import { ManualTurns } from './manual-turns.ts'
+import type { Finding, QualityStats } from '../../shared/quality/check.ts'
+import type { Quality } from '../../shared/quality/window.ts'
+import { CaptureTiming } from '../../shared/quality/timing.ts'
+import { settle,maxEvidence,languageRuns } from '../../shared/quality/lens.ts'
+import { SpeakerClient } from './speaker-client.ts'
+import { emptySheet, replaceSheet, scopeFor, sheetFor, updateSheet } from '../../shared/speakers/document.ts'
+import type { SpeakerSource, SpeakerStats } from '../../shared/speakers/types.ts'
 import { joinWords, type Word, type Event } from '../../shared/asr.ts'
 import { rate, WaveRecording } from '../../shared/audio.ts'
 import { languages, type Locale, automaticPacks, packAsset, type Choice } from '../../shared/languages.ts'
@@ -10,11 +19,13 @@ import {
   type Doc,
   type Section,
   type Profile,
+  type SpeakerSheet,
 } from '../../shared/schema.ts'
 import { correct, countHits, vocabulary } from '../../shared/corrections.ts'
 import { LiveTurns, type MeetingLanguage } from './turns.ts'
 import {
   current,
+  manualPair,
   display,
   notify,
   problem,
@@ -38,7 +49,7 @@ import {
   playback,
   type InputLevels,
 } from './media.ts'
-import { checkpoint, findDoc } from '../editing.ts'
+import { checkpointTake, findDoc } from '../editing.ts'
 import { signalFloor, SpeechGain } from './level.ts'
 
 type Phase = 'idle' | 'waiting' | 'recording' | 'paused' | 'processing' | 'download'
@@ -47,20 +58,31 @@ type Meter = {
   seconds: number
   progress: number
   levels: number[]
+  handover?: string
   partial: string
+  draft?: Word[]
   hasWords: boolean
   lastSound: number
+  lastShared: number
+  wordQueue: number
+  timingWarning:boolean
   micLabel?: string
   sharing: boolean
   surface?: string
   inputs: InputLevels
   micMuted: boolean
   lang?: Locale
-  lock?: MeetingLanguage
+  lock?: Choice
   probability?: number
   threads: number
   file: boolean
   audioVersion: number
+  speakers?: SpeakerStats
+  speakerScope?: string
+  stableTo?: number
+  quality?:Quality
+  qualityStats?:QualityStats
+  lowMemory?:boolean
 }
 const idle: Meter = {
   phase: 'idle',
@@ -68,8 +90,12 @@ const idle: Meter = {
   progress: 0,
   levels: [],
   partial: '',
+  handover: undefined,
   hasWords: false,
   lastSound: 0,
+  lastShared: 0,
+  wordQueue: 0,
+  timingWarning:false,
   sharing: false,
   micMuted: false,
   inputs: { mic: 0, system: 0 },
@@ -92,6 +118,17 @@ export function useMeter() {
 export function useLiveWords() {
   return useSyncExternalStore(subscribe, () => meter.partial)
 }
+export function useDraftWords() {
+  return useSyncExternalStore(subscribe, () => meter.draft)
+}
+export function useSpeakerStats(scope?: string) {
+  return useSyncExternalStore(subscribe, () =>
+    !scope || meter.speakerScope === scope ? meter.speakers : undefined,
+  )
+}
+export function useStableBoundary(scope: string) {
+  return useSyncExternalStore(subscribe, () => (meter.speakerScope === scope ? meter.stableTo : undefined))
+}
 export function useCapturePhase() {
   return useSyncExternalStore(subscribe, () =>
     meter.file ? 'idle' : meter.sharing ? 'shareWaiting' : meter.phase,
@@ -109,8 +146,14 @@ export function pause() {
 export function muteMic() {
   active?.muteMic()
 }
+export function takeLanguage(language: Choice) {
+  active?.takeLanguage(language)
+}
 export function holdLanguage(language: MeetingLanguage) {
   active?.holdLanguage(language)
+}
+export function flipLanguage() {
+  active?.flipLanguage()
 }
 export function stop() {
   void active?.stop()
@@ -172,8 +215,10 @@ export async function start(doc: Doc, file?: File) {
   )
     return
   const profile = activeProfile(current().data)
-  const target = profile.recognition
-  const bilingual = !!current().bilingual && doc.kind === 'dictate' && !file
+  const manual = !file && doc.kind === 'dictate' && profile.languagePair?.enabled
+    ? profile.languagePair : undefined
+  const target = manual ? pairLanguage(manual) : profile.recognition
+  const bilingual = (!!manual || !!current().bilingual) && doc.kind === 'dictate' && !file
   const missing = needed(target, current().models, bilingual)
   if (missing.length) {
     if (loopback) {
@@ -187,11 +232,11 @@ export async function start(doc: Doc, file?: File) {
     if (
       current().data.settings.active[doc.kind] !== doc.id ||
       current().data.settings.workspace !== doc.kind ||
-      activeProfile(current().data).recognition !== target
+      activeProfile(current().data).recognition !== profile.recognition
     )
       return
   }
-  const run = new Session(findDoc(doc.id), profile, bilingual)
+  const run = new Session(findDoc(doc.id), profile, bilingual, manual)
   active = run
   if (file) void run.file(file)
   else void run.record()
@@ -242,10 +287,14 @@ export function segments(words: Word[], profile: Profile, doc: Doc, lang: Locale
 }
 class Session {
   private ctrl = new AbortController()
-  private job: Job
+  private job?: Job
+  private parallel?: ManualTurns
+  private speakers?: SpeakerClient
+  private fileSpeakers?: SpeakerSheet
+  private asrWaiting = 0
   private mic?: Awaited<ReturnType<typeof capture>>
   private queue: Promise<void> = Promise.resolve()
-  private turns: LiveTurns
+  private turns?: LiveTurns
   private retained?: WaveRecording
   private samples = 0
   private lastSound = 0
@@ -253,6 +302,7 @@ class Session {
   private base: Section
   private switched = false
   private hasWords = false
+  private timing=new CaptureTiming()
   private gain = new SpeechGain()
   private input = current().audioInput
   private finishing = false
@@ -263,20 +313,39 @@ class Session {
   private previouslyApplied: Section['hits'] = []
   private changedByUser = false
   private fileMode = false
+  private findings:Finding[]=[]
+  private userEdited=false
+  private manualChoice=false
+  private currentChoice?: Choice
+  private quality:Quality
+  private lowMemory:boolean
   constructor(
     private doc: Doc,
     private profile: Profile,
     private bilingual: boolean,
+    private manual?: Profile['languagePair'],
   ) {
     this.section = doc.sections[doc.index]
     this.base = this.section
     this.previousText = this.section.text
-    this.lang = profile.recognition === 'auto' ? doc.language : profile.recognition
+    const opening = manual ? pairLanguage(manual) : bilingual ? 'auto' : profile.recognition
+    this.lang = opening === 'auto' ? doc.language : opening
     const brief = current().brief
     const terms = brief?.doc === doc.id && brief.profile === profile.id ? brief.terms : []
-    this.job = new Job({
-      language: profile.recognition,
-      bilingual,
+    const requested=current().data.settings.quality??'balanced'
+    const memory=(navigator as Navigator&{deviceMemory?:number}).deviceMemory
+    this.lowMemory=requested!=='live'&&!!memory&&memory<4
+    this.quality=this.lowMemory?'live':requested
+    const config: SpeechOptions = {
+      quality:this.quality,
+      offset:this.section.duration,
+      waiting:()=>this.asrWaiting/rate,
+      onQuality:stats=>{if(active===this)update({qualityStats:stats})},
+      onReview:finding=>{
+        if(active===this&&this.findings.length<maxEvidence)this.findings.push(finding)
+      },
+      language: opening,
+      bilingual: bilingual && !manual,
       preference: doc.language,
       pack: getPack,
       hints: (language) =>
@@ -287,6 +356,7 @@ class Session {
             workspace: doc.kind,
             document: doc.id,
             language,
+            recent: this.asrWaiting<rate*.5 ? joinWords(this.words.slice(-60)) : undefined,
           },
           terms,
         ),
@@ -296,29 +366,87 @@ class Session {
         update({ lang, probability })
       },
       onEvents: (events) => this.events(events),
-    })
-    this.turns = new LiveTurns(this.job, bilingual ? 'auto' : profile.recognition, bilingual, (seconds) => {
-      this.turnStart = seconds
-      if (this.hasWords) {
-        this.base = findDoc(doc.id).sections[doc.index]
-        this.switched = this.base.language !== this.lang
-        this.previousText = this.base.text
-        this.changedByUser = false
-        this.previouslyApplied = []
-        this.words = []
-      }
-    })
+    }
+    const beginTurn = (seconds: number) => {
+        this.turnStart = seconds
+        if (this.hasWords) {
+          this.base = findDoc(doc.id).sections[doc.index]
+          this.switched = this.base.language !== this.lang
+          this.previousText = this.base.text
+          this.changedByUser = false
+          this.previouslyApplied = []
+          this.words = []
+        }
+    }
+    if (manual && !(memory && memory < 4) && navigator.hardwareConcurrency !== 1) {
+      this.parallel=new ManualTurns(pairLanguage(manual),manual.english,{
+        ...config,
+        // The visible selection can advance before earlier words are saved.
+        onLanguage:lang=>{if(active===this)update({lang,probability:undefined})}
+      },{
+        begin:(language,seconds)=>{
+          this.lang=language
+          beginTurn(seconds)
+        },
+        preview:handover=>{if(active===this)update({handover})},
+        fail:error=>this.fail(error)
+      },o=>new Job(o), (memory??0)>=8 && navigator.hardwareConcurrency>=8)
+      return
+    }
+    this.job=new Job(config)
+    this.turns = new LiveTurns(
+      this.job,
+      opening,
+      bilingual,
+      beginTurn,
+      () => {
+        // The unisolated Pages build has one CPU thread for live recognition.
+        // Keep native sentence boundaries on the threaded path while it keeps up.
+        return meter.threads === 1 || this.asrWaiting >= 3 * rate ? this.lang : undefined
+      },
+    )
   }
   private begin(file: boolean) {
     display({ busy: true, notice: '', selected: undefined })
     update({
       ...idle,
       phase: file ? 'processing' : 'waiting',
+      quality:this.quality,lowMemory:this.lowMemory,
       sharing: !file && this.input !== 'mic',
-      lang: this.bilingual || this.profile.recognition === 'auto' ? undefined : this.lang,
-      lock: this.bilingual ? 'auto' : undefined,
+      lang: !this.manual && (this.bilingual || this.profile.recognition === 'auto') ? undefined : this.lang,
+      lock: file ? undefined : this.manual ? pairLanguage(this.manual) : this.bilingual ? 'auto' : this.profile.recognition,
       file,
       audioVersion: meter.audioVersion,
+    })
+  }
+  private trackSpeakers(source: SpeakerSource) {
+    const settings = current().data.settings
+    if (!settings.speakers) return
+    const scope = scopeFor(this.doc)
+    const take = newId().replaceAll('-', '').slice(0, 16)
+    const offset = this.fileMode ? 0 : this.section.duration
+    const surface = this.mic?.surface
+    update({ speakerScope: scope, stableTo: offset })
+    this.speakers = new SpeakerClient({
+      source,
+      mode: settings.performance ?? 'auto',
+      patch: (p) => {
+        if (this.ctrl.signal.aborted) return
+        update({ stableTo: p.stableTo + offset })
+        if (this.fileMode) {
+          this.fileSpeakers = updateSheet(this.fileSpeakers ?? emptySheet(scope), p, take, offset)
+        } else {
+          patchDoc(this.doc.id, (d) => ({
+            speakers: replaceSheet(
+              d,
+              updateSheet(sheetFor(d, scope) ?? emptySheet(scope), p, take, offset, surface),
+            ),
+          }))
+        }
+      },
+      status: (speakers) => {
+        if (!this.ctrl.signal.aborted) update({ speakers })
+      },
     })
   }
   private events(events: Event[]) {
@@ -327,13 +455,20 @@ class Session {
       if (event.type === 'partial') {
         const draft = [...event.open, ...event.tail]
         const space = draft.length && !(this.words.length && draft[0].join) ? ' ' : ''
-        update({ partial: space + joinWords(draft) })
+        const offset = this.section.duration + this.turnStart
+        update({
+          partial: space + joinWords(draft),
+          draft:
+            this.speakers && !this.fileMode
+              ? draft.map((w) => ({ ...w, start: w.start + offset, end: w.end + offset }))
+              : undefined,
+        })
       } else if (event.type === 'commit' || event.type === 'replace') {
         const replaced = event.type === 'replace'
         this.words = replaced ? event.words : this.words.concat(event.words)
         if (!this.fileMode) this.commit(replaced, event.words)
         this.hasWords ||= !!this.words.length
-        update({ partial: '', hasWords: this.hasWords })
+        update({ partial: '', draft: undefined, hasWords: this.hasWords })
       }
     }
   }
@@ -351,7 +486,7 @@ class Session {
     const live = doc.sections.find((s) => s.id === base.id)!
     const raw = joinWords(this.words)
     const result = correct(raw, current().data.rules, ctx)
-    if (live.text !== this.previousText) this.changedByUser = true
+    if (live.text !== this.previousText) this.userEdited = this.changedByUser = true
     let text = append(base.text, result.text, this.switched)
     if (this.changedByUser)
       text = replaced
@@ -368,6 +503,7 @@ class Session {
       text,
       hits: [...base.hits, ...result.hits.map((h) => ({ ...h, offset: offset + h.offset }))],
       language: this.lang,
+      languageRuns: languageRuns(base,this.lang,offsetSeconds),
       skipped: false,
       duration: this.section.duration + this.samples / rate,
       words: [
@@ -394,17 +530,61 @@ class Session {
       })
       .catch((e) => this.fail(e))
   }
+  takeLanguage(language: Choice) {
+    if (this.bilingual || !this.mic || this.finishing || this.fileMode ||
+        meter.lock === language || (language !== 'auto' && !Object.hasOwn(languages,language))) return
+    // Use only packs already in the current inventory. A Pages user
+    // must never start a model download while sharing a tab.
+    if (needed(language,current().models).length) return notify('offlineMissing')
+    update({lock:language})
+    this.enqueue(async () => {
+      try {
+        await this.job!.prepareChoice(language)
+      } catch {
+        if (active===this && !this.ctrl.signal.aborted) {
+          if (meter.lock===language) update({lock:this.currentChoice??this.profile.recognition})
+          notify('offlineMissing')
+        }
+        return
+      }
+      this.manualChoice=true
+      this.job?.auditor?.drop()
+      if (language==='auto') update({lang:undefined,probability:undefined})
+      await this.turns!.select(language)
+      this.currentChoice=language
+    })
+  }
+  flipLanguage() {
+    if (!this.manual) return
+    this.holdLanguage(meter.lock === 'da-DK' ? this.manual.english : 'da-DK')
+  }
   holdLanguage(language: MeetingLanguage) {
-    if (!this.bilingual || this.finishing) return
-    update({ lock: language })
-    this.enqueue(() => this.turns.lock(language))
+    if (!this.bilingual || !this.mic || this.finishing || meter.lock === language) return
+    if (this.manual && language !== 'da-DK' && language !== this.manual.english) return
+    this.manualChoice=true
+    // Capture and speaker tracking stay on the original timeline. Switch
+    // the destination of future samples before returning from this event.
+    if (this.parallel && language !== 'auto') {
+      this.parallel.boot(language)
+      if (this.parallel.overloaded) void this.stop('asrBacklog')
+    } else this.enqueue(async () => {
+      this.job?.auditor?.drop()
+      await this.turns!.lock(language)
+    })
+    update({ lock: language, probability: undefined })
+    if (this.manual && language !== 'auto') manualPair(true,language)
   }
   async record() {
     this.begin(false)
+    const english = this.manual?.english
+    // Queue warmup without awaiting it before the user-gesture protected
+    // capture request. The first PCM is kept in the normal bounded queue.
+    if (this.parallel) this.parallel.warm()
+    else if (english) this.enqueue(() => this.job!.preparePair(english))
     const settings = current().data.settings
     if (settings.saveAudio && settings.saveDocuments) this.retained = new WaveRecording()
     const id = this.doc.id
-    checkpoint(this.doc)
+    checkpointTake(this.doc)
     try {
       this.mic = await capture(
         {
@@ -413,7 +593,7 @@ class Session {
           voiceFocus: current().voiceFocus ?? this.input === 'both',
         },
         this.ctrl.signal,
-        (pcm, inputs) => {
+        (pcm, inputs, sources) => {
           if (this.ctrl.signal.aborted) return
           this.samples += pcm.length
           this.retained?.push(pcm)
@@ -422,15 +602,41 @@ class Session {
           if (signal) this.lastSound = this.samples
           update({
             seconds: this.samples / rate,
+            timingWarning:this.timing.observe(performance.now(),this.samples)>0,
             lastSound: this.lastSound / rate,
+            lastShared: inputs.system > signalFloor ? this.samples / rate : meter.lastShared,
+            wordQueue: Math.floor((this.asrWaiting + pcm.length) / rate),
             inputs,
             levels: [...meter.levels.slice(-79), peak],
           })
+          this.speakers?.feed(sources, this.asrWaiting / rate, signal)
           const speech = this.gain.process(pcm, peak)
           // A short phrase may end before the first ID window. Let its trailing
           // quiet trigger the initial check and one retry without another word.
           const recentSignal = this.lastSound > 0 && this.samples - this.lastSound <= 4 * rate
-          this.enqueue(() => this.turns.feed(speech, recentSignal))
+          this.asrWaiting += speech.length
+          if(this.asrWaiting>=1.5*rate) {
+            this.job?.auditor?.overload()
+            this.parallel?.overload()
+          }
+          const complete=()=>{
+              this.asrWaiting -= speech.length
+              const wordQueue = Math.floor(this.asrWaiting / rate)
+              if (
+                (this.finishing || meter.phase === 'paused') &&
+                active === this &&
+                wordQueue !== meter.wordQueue
+              )
+                update({ wordQueue })
+          }
+          if (this.parallel) this.parallel.feed(speech,complete)
+          else this.enqueue(async () => {
+            try { await this.turns!.feed(speech,recentSignal) }
+            finally { complete() }
+          })
+          // Bound the recorder backlog if a decoder stops responding. The
+          // user's words take priority over attempting further capture.
+          if ((this.asrWaiting > rate * 30 || this.parallel?.overloaded) && !this.finishing) void this.stop('asrBacklog')
         },
         (reason) => {
           if (!this.mic) this.fail(new Error(reason))
@@ -440,8 +646,10 @@ class Session {
       )
       if (this.ctrl.signal.aborted) return
       update({ phase: 'recording', sharing: false, micLabel: this.mic.label, surface: this.mic.surface })
+      this.trackSpeakers(this.input === 'system' ? 'shared' : this.input)
       patchDoc(id, { incomplete: true })
-      this.enqueue(() => this.turns.boot())
+      if (this.parallel) this.parallel.boot()
+      else this.enqueue(() => this.turns!.boot())
     } catch (e) {
       if (!this.ctrl.signal.aborted) this.fail(new Error(captureFailure(e)))
     }
@@ -454,6 +662,9 @@ class Session {
   }
   pause() {
     const pause = meter.phase === 'recording'
+    this.timing.pause(pause)
+    this.job?.auditor?.pause(pause)
+    this.parallel?.pause(pause)
     this.mic?.pause(pause)
     update({ phase: pause ? 'paused' : 'recording' })
   }
@@ -464,15 +675,21 @@ class Session {
     try {
       await this.mic.stop()
       if (this.ctrl.signal.aborted) return
+      const completing = this.speakers?.finish()
       await this.queue
       if (this.ctrl.signal.aborted) return
-      await this.turns.finish()
+      if (this.parallel) await this.parallel.finish()
+      else await this.turns!.finish()
+      await this.job?.auditor?.drain()
+      await completing
+      if (this.ctrl.signal.aborted) return
       const section = this.section
       const elapsed = this.samples / rate
       patchDoc(this.doc.id, (d) => ({
         incomplete: false,
         sections: d.sections.map((s) =>
-          s.id === section.id ? { ...s, duration: section.duration + elapsed } : s,
+          s.id === section.id ? { ...settle(s,this.findings,!this.manualChoice&&!this.userEdited&&s.text===this.previousText,sheetFor(d,s.id)), duration: section.duration + elapsed,
+            clockGapMs:Math.max(s.clockGapMs??0,this.timing.sustainedMs)||undefined } : s,
         ),
       }))
       if (this.retained && elapsed > 0) {
@@ -525,16 +742,33 @@ class Session {
       const source = await decode(file)
       this.ctrl.signal.throwIfAborted()
       const peaks = Array<number>(1600).fill(0)
-      await this.job.transcribe(source, (progress, chunk) => {
+      this.trackSpeakers('file')
+      await this.job!.transcribe(source, (progress, chunk) => {
         addPeaks(peaks, chunk, this.samples, source.duration * rate)
         this.samples += chunk.length
         update({ progress, seconds: this.samples / rate })
+        return this.speakers?.file(chunk)
       })
-      const sections = segments(this.words, this.profile, this.doc, this.lang)
-      if (!sections.length) throw new Error('noSpeech')
+      await this.speakers?.finish()
+      this.ctrl.signal.throwIfAborted()
+      const rawSections=segments(this.words,this.profile,this.doc,this.lang)
+      if(!rawSections.length&&this.findings.some(f=>f.item.reason==='omission'))
+        rawSections.push({...emptySection(),language:this.lang,duration:source.duration})
+      if(!rawSections.length)throw new Error('noSpeech')
+      // A retry spanning several original file segments is review-only.
+      // Route each finding to a single section on the source timeline.
+      const assignments=new Map<string,Finding[]>()
+      for(const f of this.findings){
+        const owner=rawSections.find(s=>(s.words.at(-1)?.end??Infinity)>=f.item.start)??rawSections.at(-1)!
+        const list=assignments.get(owner.id)??[]
+        list.push(f)
+        assignments.set(owner.id,list)
+      }
+      const sections=rawSections.map(s=>settle(s,assignments.get(s.id)??[],false,this.fileSpeakers))
       const result: Doc = {
         ...this.doc,
         sections,
+        ...(this.fileSpeakers ? { speakers: [this.fileSpeakers] } : {}),
         title: file.name.replace(/\.[^.]*$/, ''),
         source: file.name,
         duration: source.duration,
@@ -565,7 +799,10 @@ class Session {
   release() {
     if (active !== this) return
     this.ctrl.abort()
-    this.job.close()
+    this.job?.close()
+    this.parallel?.close()
+    this.findings=[]
+    this.speakers?.close()
     if (current().brief?.doc === this.doc.id) display({ brief: undefined })
     active = undefined
     update({
@@ -574,6 +811,11 @@ class Session {
       lang: meter.lang,
       probability: meter.probability,
       audioVersion: meter.audioVersion + 1,
+      speakerScope: meter.speakerScope,
+      speakers: meter.speakers,
+      quality:meter.quality,
+      lowMemory:meter.lowMemory,
+      qualityStats:this.job?.auditor?{...this.job.auditor.stats}:this.parallel?.stats(),
     })
     display({ busy: false })
   }

@@ -8,7 +8,11 @@ export type Event =
   | { type: 'partial'; open: Word[]; tail: Word[] }
   | { type: 'commit' | 'replace'; words: Word[] }
   | { type: 'eou'; at: number; p: number }
-export type Detected = { language: Locale; probability: number }
+export type Detected = {
+  language: Locale
+  probability: number
+  second?: { language: Locale; probability: number; voiced: number }
+}
 export function joinWords(words: Word[]) {
   return words.map((w, i) => (i && !w.join && !words[i - 1].text.endsWith('\n') ? ' ' : '') + w.text).join('')
 }
@@ -125,14 +129,14 @@ export class Recognizer {
       this.read(x.tinyasr_lang(this.model, i)),
     )
   }
-  start(lang: Locale, mode: 'live' | 'file', hints: Vocabulary | string = '') {
+  start(lang: Locale, mode: 'live' | 'file', hints: Vocabulary | string = '', lowCpu = false) {
     if (!this.model || this.stream || this.file) throw new Error('Invalid engine state')
     const x = this.x
     this.alloc(languages[lang].code, (l) => {
       if (mode === 'file') this.file = this.checked((e, n) => x.tinyasr_file_new(this.model, l, 4, e, n))
       else
         this.stream = this.checked((e, n) =>
-          x.tinyasr_session_new(this.model, l, x.tinyasr_clock(), 4, 0, e, n),
+          x.tinyasr_session_new(this.model, l, x.tinyasr_clock(), 4, Number(lowCpu), e, n),
         )
     })
     const { priority, personal, topics } =

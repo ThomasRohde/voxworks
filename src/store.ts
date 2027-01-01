@@ -12,6 +12,7 @@ import {
   type Template,
   defaults,
 } from '../shared/schema.ts'
+import { setRecognition, setManualPair, type PairLanguage } from '../shared/language-pair.ts'
 import { resolveLanguage } from '../shared/languages.ts'
 import * as services from './platform/service.ts'
 import type { AudioInput } from './speech/media.ts'
@@ -26,6 +27,7 @@ export type Panel =
   | 'commands'
   | 'export'
   | 'lens'
+  | 'accuracy'
   | 'copilot'
   | 'remember'
   | 'transfer'
@@ -147,9 +149,23 @@ export function configure(patch: Partial<Settings>) {
   change((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
 }
 export function updateProfile(patch: Partial<Profile>) {
+  if (patch.recognition) display({ bilingual: false })
   change((s) => ({
     ...s,
-    profiles: s.profiles.map((p) => (p.id === s.settings.profile ? { ...p, ...patch } : p)),
+    profiles: s.profiles.map((p) => {
+      if (p.id !== s.settings.profile) return p
+      const next = { ...p, ...patch }
+      if (!patch.recognition) return next
+      return setRecognition({ ...next, recognition: p.recognition }, patch.recognition)
+    }),
+  }))
+}
+export function manualPair(enabled: boolean, lang?: PairLanguage) {
+  // A meeting can follow automatic turns or explicit choices, never both.
+  if (enabled && view.bilingual) display({ bilingual: false })
+  change(s => ({
+    ...s,
+    profiles: s.profiles.map(p => p.id === s.settings.profile ? setManualPair(p,enabled,lang) : p),
   }))
 }
 export function openDoc(doc: Doc) {

@@ -1,5 +1,6 @@
 # Optional Windows-only test generator. Uses installed voices without playback
 # or voice downloads. No generated audio is distributed.
+param([switch]$SwitchLanguages)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
@@ -10,6 +11,7 @@ $async = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 $read = $async.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
 $phrases = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'phrases.json') | ConvertFrom-Json
 $base = Join-Path $PSScriptRoot '..\..\.scratch\accuracy'
+if ($SwitchLanguages) { $base = Join-Path $PSScriptRoot '..\..\.scratch\speakers\switch' }
 foreach ($lang in @('da-DK','en-US')) {
     $voice = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object {
         $_.Language -eq $lang -and $_.DisplayName -match 'Helle|Zira'
@@ -23,7 +25,11 @@ foreach ($lang in @('da-DK','en-US')) {
             $dir = Join-Path $base "$lang\$split"
             New-Item -ItemType Directory -Force -Path $dir | Out-Null
             $rows = foreach ($j in 1..12) {
-                $text = $phrases.$lang[$i]
+                $spoken = $lang
+                if ($SwitchLanguages -and $j % 2 -eq 0) {
+                    $spoken = if ($lang -eq 'en-US') { 'da-DK' } else { 'en-US' }
+                }
+                $text = $phrases.$spoken[$i]
                 $i++
                 $file = "$i.wav"
                 $path = Join-Path $dir $file

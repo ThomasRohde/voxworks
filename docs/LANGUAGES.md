@@ -12,7 +12,23 @@ Voxworks ships six spoken languages and eight preferences. The [registry](../sha
 | Suomi · fi-FI | fi | hu-fi-et | 37,774,766 |
 | English · en-GB, en-US | en | en-ru-uk | 33,400,935 |
 
-The app exposes only the languages it supports, even where an upstream model contains more. The compact language identifier normally chooses one spoken language for the recording. For alternating turns in Dictate, enable **Meeting setup → Danish + English**. This mode checks again after a complete utterance and lets you lock either language. It cannot separate concurrent speech. See the [limits measured on public speech](ACCURACY.md).
+The recorder shows the recognition language for the current speaker. The language under the document title controls written preferences. Each profile saves its own recognition choice. With a new profile, select one of the six languages or keep the suggested language. A previous explicit choice such as Finnish is preserved. On upgrade, older profiles with the former automatic default start in their document language. Select **Auto-detect · Beta** to opt back in.
+
+## Language Pair
+
+1. In **Dictate**, choose **Language Pair · DA ↔ EN** on the recorder, or turn on **Language Pair** in **Meeting setup** and save. Choose **DA** or **EN** before recording. For an English preference, select English (UK) or English (US) on the regular recorder first.
+2. Start the microphone, a shared tab, system audio or a combined capture as usual. On Pages, prepare both packs on the same origin before going offline. The npm edition includes both.
+3. At a handover, press **F8** once or click **DA** or **EN**. Switch after the previous word finishes and before the next one starts. The selected side changes immediately. **Next words** means the old turn is still settling. You can speak while it finishes. You can also switch while paused. A switch in the middle of a word can split it.
+4. Keep Studio in front. **F8** works during recording or pause, outside the editor, search, selectors and dialogs. On some keyboards use **Fn+F8**. A key sent to Teams, a video player or another tab cannot reach Studio. Click the switch in Studio if the browser or keyboard reserves that key. Holding the key down does not repeatedly change languages.
+5. The recording clock and speaker tracker continue across a handover. The profile remembers the pair and last side. After Stop use **×** to return to the saved single language. Choosing another recognition language in profile settings also leaves the pair. A one-off change in the regular live picker applies to that take.
+
+![Manual switches route new samples to a prepared recognizer while the original clock and speaker tracker continue](diagrams/language-pair.svg)
+
+## Optional automatic modes
+
+Both start off in 0.3.0. **Auto-detect · Beta** chooses an opening language for a recording or import. **Meeting setup → Danish + English · Auto-switch · Beta** can listen again after completed turns. In that mode **DA** and **EN** lock one side until you select **Auto · Beta**. Choosing the manual pair turns off detection. Soundcheck is a separate, explicitly started demonstration of automatic switching. No voice is identified by its language.
+
+Give automatic modes a few seconds of clear speech. Similar languages, short replies and names are difficult. An English phrase inside a Danish sentence may be missed. Neither mode can separate simultaneous speech. See the [limits measured on public speech](ACCURACY.md) and [manual switch test](VERIFICATION.md#language-pair-in-a-shared-tab).
 
 The identifier cannot infer a preferred Norwegian orthography or English spelling convention. Choose a matching document language to preserve Nynorsk or US English in automatic mode, or select the recognizer explicitly. The English choices use the same decoder. Check names and regional spellings in the transcript.
 

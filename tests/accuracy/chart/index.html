@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_PIN__'; style-src 'sha256-__STYLE_PIN__'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Recognition study · Voxworks Studio</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    <div class="frame emblem">
+      <svg viewBox="0 0 46 36" aria-hidden="true" focusable="false">
+        <path d="M4 15v6m6-11v16m6-22v28m6-18v8m6-15v22m6-17v12m6-9v6"></path>
+      </svg>
+      <span>Voxworks Studio</span><span class="divider"></span><span>Research notes</span>
+      <span class="seal">Offline report</span>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="heading">
+      <div>
+        <p id="method" class="eyebrow"></p>
+        <h1>What changed in <em>0.3.0?</em></h1>
+      </div>
+      <p class="subtitle">Both versions heard the same recordings. Choose a language to inspect its errors, processing time and review workload.</p>
+    </div>
+    <form class="controls" id="controls" aria-label="Comparison settings">
+      <label>Recognition<select id="mode"></select></label>
+      <label>Quality<select id="quality"></select></label>
+      <label>Scoring<select id="score">
+        <option value="normalized.words">Word error rate</option>
+        <option value="strict.words">Strict word error</option>
+        <option value="normalized.characters">Character error</option>
+        <option value="strict.characters">Strict character error</option>
+      </select></label>
+      <label>Reading<select id="layer"><option value="final">Automatic result</option><option value="unassisted">Before revisions</option></select></label>
+      <label>Average<select id="mean"><option value="macro">Equal languages</option><option value="pooled">Pooled</option></select></label>
+    </form>
+    <section class="summary" aria-label="Comparison summary">
+      <div class="result">
+        <div class="tag" id="primary"></div>
+        <div class="moving">
+          <div><p>0.2.0</p><strong id="baseline"></strong></div>
+          <span aria-hidden="true">→</span>
+          <div><p>0.3.0</p><strong id="next"></strong></div>
+        </div>
+        <p id="headline" role="status"></p>
+      </div>
+      <dl>
+        <div><dt>Relative reduction</dt><dd id="reduction"></dd></div>
+        <div><dt>95% interval in points</dt><dd id="interval"></dd></div>
+        <div><dt>Utterances</dt><dd id="n"></dd></div>
+        <div><dt>Reference words</dt><dd id="words"></dd></div>
+      </dl>
+    </section>
+    <section class="chart" aria-labelledby="outcomes">
+      <div class="subhead"><h2 id="outcomes">By language</h2><p>Lower error is better. Points show 0.3.0 minus 0.2.0.</p></div>
+      <div class="plot-row legend" aria-hidden="true">
+        <span>Language</span><span>0.2.0</span><span>0.3.0</span>
+        <div class="scale"><span>Fewer errors</span><span>More errors</span></div>
+        <span>Change</span>
+      </div>
+      <div id="rows" class="plot" role="group" aria-labelledby="outcomes"></div>
+      <div class="plot-desc">
+        <p id="scale"></p>
+        <p>Each line shows the paired 95% interval. An interval including zero leaves the direction uncertain.</p>
+      </div>
+    </section>
+    <section class="detail" id="inspection" aria-labelledby="detail">
+      <div class="subhead"><h2 id="detail" aria-live="polite"></h2><p id="duration"></p></div>
+      <div class="split">
+        <article class="errors">
+          <h3 id="countLabel">Errors</h3>
+          <div class="datatable">
+            <table><thead><tr><th scope="col">Type</th><th scope="col">0.2.0</th><th scope="col">0.3.0</th></tr></thead><tbody id="counts"></tbody></table>
+          </div>
+          <div class="triple" id="ties"></div>
+          <p class="explain" id="delta"></p>
+        </article>
+        <article>
+          <h3>Compute and delay</h3>
+          <div class="datatable">
+            <table><thead><tr><th scope="col">Measure</th><th scope="col">0.2.0</th><th scope="col">0.3.0</th></tr></thead><tbody id="compute"></tbody></table>
+          </div>
+          <p class="explain" id="clock"></p>
+        </article>
+        <article>
+          <h3>Review load</h3>
+          <div id="focus-wrap" hidden>
+            <select id="focus" aria-label="Filter passages for review">
+              <option value="all">All review reasons</option>
+              <option value="sound">Audio and speakers</option>
+              <option value="meaning">Figures and intent</option>
+            </select>
+          </div>
+          <p class="metric" id="burden"></p>
+          <p class="explain">of words flagged for review in the 0.3.0 transcript</p>
+          <div class="datatable"><table><tbody id="review"></tbody></table></div>
+          <p class="explain" id="limits"></p>
+        </article>
+      </div>
+    </section>
+    <section id="settings" class="detail" aria-labelledby="setting-title" hidden>
+      <div class="subhead"><h2 id="setting-title">Does choosing the language help?</h2><p id="setting-context"></p></div>
+      <div class="datatable">
+        <table>
+          <thead><tr><th scope="col">Recognition</th><th scope="col">0.2.0</th><th scope="col">0.3.0</th><th scope="col">0.3.0 first words</th></tr></thead>
+          <tbody id="settings-body"></tbody>
+        </table>
+      </div>
+      <p class="explain" id="setting-summary"></p>
+      <p class="explain">Each row uses the same recordings. A lock supplies the spoken language. The file decoder also has access to later audio. The live times estimate median delay from the start of the clip, including simulated queueing. Actual browser latency can vary.</p>
+    </section>
+    <details>
+      <summary>Critical words and language decisions</summary>
+      <div class="details-body">
+        <p>These are heuristic matches in the normalized automatic results. Counts report errors for each category, including insertions. Categories overlap. A capitalized name is only a proxy for identity.</p>
+        <p id="identification"></p>
+        <div class="datatable"><table>
+          <thead><tr><th scope="col">Category</th><th scope="col">Reference tokens</th><th scope="col">0.2.0 errors</th><th scope="col">0.3.0 errors</th></tr></thead>
+          <tbody id="critical"></tbody>
+        </table></div>
+      </div>
+    </details>
+    <details>
+      <summary>Study design and limits</summary>
+      <div class="details-body">
+        <p id="goals"></p>
+        <p id="design"></p>
+        <ul id="methods"></ul>
+        <p>Strict scoring preserves capitalization, punctuation and numeric notation. Normalized scoring keeps diacritics, digits and internal apostrophes. Character distances include spaces between tokens. No time savings are inferred from the review rate.</p>
+        <div class="hash" id="origin"></div>
+      </div>
+    </details>
+    <footer>Voxworks Studio · Local evaluation · No recordings or transcripts included</footer>
+  </main>
+  <script>__SCRIPT__</script>
+</body>
+</html>

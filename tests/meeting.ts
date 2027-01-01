@@ -157,6 +157,15 @@ try {
   await draft.filter({ hasText: /many|people|dinosaurs/i }).waitFor()
   await shot(page, 'system-streaming')
   await stable('dinosaurs')
+  // An upstream player can stop while the share stays open. Do not silently
+  // switch to a microphone. A resumed tab must clear the playback hint.
+  const hint = page.getByText('Shared audio is quiet. Check playback.', { exact: true })
+  await hint.waitFor({ timeout: 24000 })
+  assert.equal((await info()).micRequests, 0)
+  await shot(page, 'system-playback-quiet')
+  await first.locator('button').click()
+  await hint.waitFor({ state: 'hidden' })
+  assert.equal((await info()).micRequests, 0)
   await first.close()
   await button(page, 'Record').waitFor()
   await tracksEnded()
@@ -166,6 +175,7 @@ try {
     during: capturing,
     final: await editor.inputValue(),
     stoppedOnClose: true,
+    quietAndResumed: true,
     storedAudio: false,
   }
   console.log('Verified native Edge tab speech, video release, no mic, share-ended cleanup', report.tab)
@@ -306,7 +316,7 @@ try {
   await mode.selectOption('both')
   await button(page, 'Transcript + audio').waitFor()
   await button(page, 'Meeting setup').click()
-  await page.getByRole('switch', { name: 'Danish + English' }).click()
+  await page.getByRole('switch', { name: 'Danish + English · Auto-switch · Beta' }).click()
   await button(page, 'Select all').click()
   await button(page, 'Save').click()
   await saved()

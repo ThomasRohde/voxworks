@@ -1,4 +1,5 @@
 import lock from './assets.json' with { type: 'json' }
+import speakers from './speaker-assets.json' with { type: 'json' }
 
 const nordic = 'nl-sv-no-da-is-af'
 const bundled = {
@@ -18,7 +19,7 @@ export type Language = { name: string; code: string; id: string; pack: Pack }
 export const languages: Record<Locale, Language> = { ...bundled }
 export type Asset = (typeof lock.files)[keyof typeof lock.files]
 export const revision = lock.revision
-export const files = lock.files
+export const files = { ...lock.files, ...speakers.files }
 export const locales = Object.keys(languages) as Locale[]
 export const packs = Array.from(new Set(locales.map((l) => languages[l].pack)))
 export const automaticPacks = [...packs]

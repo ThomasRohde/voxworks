@@ -8,6 +8,7 @@ const Transfer = lazy(async () => ({ default: (await import('./Documents.tsx')).
 const Templates = lazy(async () => ({ default: (await import('./Guided.tsx')).Templates }))
 const VocabularyDialog = lazy(async () => ({ default: (await import('./Vocabulary.tsx')).VocabularyDialog }))
 const MeetingReview = lazy(async () => ({ default: (await import('./MeetingReview.tsx')).MeetingReview }))
+const Accuracy = lazy(async () => ({ default:(await import('./Accuracy.tsx')).Accuracy }))
 const Lens = lazy(async () => ({ default: (await import('./Lexicon.tsx')).Lens }))
 const RememberRule = lazy(async () => ({ default: (await import('./Lexicon.tsx')).RememberRule }))
 const Copilot = lazy(async () => ({ default: (await import('./Copilot.tsx')).Copilot }))
@@ -31,6 +32,8 @@ export function Supporting({ modal, doc }: { modal: Panel; doc?: Doc }) {
       return <Templates />
     case 'export':
       return doc && <Export doc={doc} />
+    case 'accuracy':
+      return doc && <Accuracy doc={doc}/>
     case 'lens':
       return doc && <Lens doc={doc} />
     case 'remember':

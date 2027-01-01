@@ -1,0 +1,17 @@
+{
+  "name": "voxworks-embedding",
+  "version": "1.0.0",
+  "description": "Meeting-local WeSpeaker ResNet34 voice embeddings for Voxworks Studio",
+  "license": "CC-BY-4.0",
+  "homepage": "https://thomasrohde.github.io/voxworks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRohde/voxworks.git",
+    "directory": "packages/voxworks-embedding"
+  },
+  "files": [
+    "embedding-resnet34.onnx",
+    "LICENSE",
+    "NOTICE.txt"
+  ]
+}

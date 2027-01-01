@@ -1,0 +1,19 @@
+sequence "A fair comparison across six languages"
+about "Repeat the comparison on different prompts. Score each sample separately after recognition."
+
+input corpus "Human speech"
+service frozen "Frozen input"
+service prior "0.2.0"
+service next "0.3.0"
+store score "Offline score"
+
+corpus -> frozen "Pin audio and splits"
+loop "One recording at a time"
+  frozen -> prior "Audio and mode" focal
+  prior -> score "Timed words"
+  frozen -> next "Same audio and mode"
+  next -> score "First and final words"
+  frozen -> score "Reference for scoring"
+  score -> score "Match substitutions and gaps"
+score -> score "Resample paired recordings"
+score -> score "Check shared prompt effects"

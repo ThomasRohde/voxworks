@@ -1,3 +1,4 @@
+import { nearCue,relevant } from './quality/context.ts'
 import type { Rule, Hit, Workspace, Studio } from './schema.ts'
 import type { Locale } from './languages.ts'
 import { dictionaryOf, tongue, domains, dictionaryKey } from './vocabulary.ts'
@@ -8,6 +9,7 @@ export interface Scope {
   profile: string
   workspace: Workspace
   document?: string
+  recent?: string
 }
 export function applies(rule: Rule, ctx: Scope) {
   return (
@@ -21,14 +23,14 @@ export function applies(rule: Rule, ctx: Scope) {
   )
 }
 function priority(r: Rule) {
-  return (r.document ? 8 : 0) + (r.profile ? 4 : 0) + (r.workspace ? 2 : 0) + (r.language ? 1 : 0)
+  return (r.near ? 0.5 : 0) + (r.document ? 8 : 0) + (r.profile ? 4 : 0) + (r.workspace ? 2 : 0) + (r.language ? 1 : 0)
 }
 // Context biasing is separate from deterministic substitution. Only explicitly opted-in
 // preferred spellings reach the local decoder, bounded to keep the streaming job responsive.
 export function recognitionHints(rules: Rule[], ctx: Scope) {
   const terms = new Set<string>()
   for (const rule of rules
-    .filter((r) => r.hint && !dictionaryOf(r) && applies(r, ctx))
+    .filter((r) => r.hint && !r.near && !dictionaryOf(r) && applies(r, ctx))
     .sort((a, b) => priority(b) - priority(a) || b.modified - a.modified)) {
     if (rule.to.length <= 100) terms.add(rule.to.replace(/[\x00-\x1f]+/g, ' '))
     if (terms.size === 64) break
@@ -41,7 +43,20 @@ export interface Vocabulary {
   topics: string
 }
 export function vocabulary(rules: Rule[], ctx: Scope, brief: string[] = []): Vocabulary {
-  const personal = recognitionHints(rules, ctx)
+  let personal = recognitionHints(rules, ctx)
+  // Promote an explicit personal hint when its spelling or local spoken
+  // form recently occurred. Context-dependent corrections never become
+  // unconditional decoder prompts. Do not rank unknown or disabled rules.
+  if(ctx.recent&&personal){
+    const choices=rules.filter(r=>r.hint&&!r.near&&!dictionaryOf(r)&&applies(r,ctx)&&r.to.length<=100)
+    const byAlias=new Map<string,string>()
+    for(const r of choices.slice(0,256)){
+      const term=r.to.replace(/[\x00-\x1f]+/g,' ')
+      for(const form of [r.to,r.from])if(!byAlias.has(form))byAlias.set(form,term)
+    }
+    const selected=relevant(ctx.recent,[...byAlias.keys()],ctx.language).map(v=>byAlias.get(v)!)
+    if(selected.length)personal=[...new Set([...selected,...personal.split('\n')])].slice(0,64).join('\n')
+  }
   const priority = brief.slice(0, 12).join('\n')
   const lang = tongue(ctx.language)
   const groups = new Map<string, string[]>()
@@ -55,6 +70,8 @@ export function vocabulary(rules: Rule[], ctx: Scope, brief: string[] = []): Voc
     )
   }
   const words = new Set<string>()
+  if(ctx.recent&&!priority&&!personal)
+    for(const term of relevant(ctx.recent,[...groups.values()].flat(),ctx.language,6))words.add(term)
   const lists = [...groups.values()]
   for (let i = 0; words.size < 32 && lists.some((list) => i < list.length); i++) {
     for (const list of lists) if (list[i] && words.size < 32) words.add(list[i])
@@ -108,6 +125,7 @@ export function correct(raw: string, rules: Rule[], ctx: Scope): { text: string;
     for (const { from, to, re } of patterns(rule)) {
       for (const match of text.matchAll(re)) {
         if (key(match[0], ctx.language) !== key(from, ctx.language)) continue
+        if(rule.near&&!nearCue(text,match.index,match.index+match[0].length,rule.near,ctx.language))continue
         candidates.push({ rule, start: match.index, end: match.index + match[0].length, value: match[0], to })
       }
     }

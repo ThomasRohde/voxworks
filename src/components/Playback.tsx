@@ -1,13 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { diffArrays } from 'diff'
 import { Pause, Play, Download } from 'lucide-react'
+import {reviewedWords} from '../../shared/quality/lens.ts'
 import { clock, type Section } from '../../shared/schema.ts'
 import { playback, type Playback } from '../speech/media.ts'
 import { useText } from '../i18n.ts'
 import { notify } from '../store.ts'
 import { IconButton, downloadFile } from './ui.tsx'
 
-export function usePlayback(id: string, audioId?: string, revision?: string, offset = 0) {
+export function usePlayback(id: string, audioId?: string, revision?: string, offset = 0, enabled = true) {
   const [track, setTrack] = useState<Playback>()
   const [time, setTime] = useState(-1)
   const audio = useRef<HTMLAudioElement>(null)
@@ -15,6 +16,7 @@ export function usePlayback(id: string, audioId?: string, revision?: string, off
     let disposed = false
     setTrack(undefined)
     setTime(-1)
+    if (!enabled) return
     playback(id, audioId, offset)
       .then((p) => {
         if (!disposed) setTrack(p)
@@ -23,11 +25,13 @@ export function usePlayback(id: string, audioId?: string, revision?: string, off
     return () => {
       disposed = true
     }
-  }, [id, audioId, revision, offset])
+  }, [id, audioId, revision, offset, enabled])
   const seek = useCallback(
     (seconds: number) => {
       const element = audio.current
       if (!element || !track || seconds < track.offset) return
+      const review = element.closest('details')
+      if (review) review.open = true
       element.currentTime = Math.max(0, seconds - track.offset)
       setTime(seconds)
       void element.play().catch(() => notify('unsupported'))
@@ -134,7 +138,7 @@ export function Player({ track, audio, time, setTime }: Player) {
 }
 // Equal words preserve exact timing. Edited spans inherit the nearest source word's anchor.
 function align(s: Section) {
-  const words = s.words.filter((w) => w.text.trim())
+  const words = reviewedWords(s).filter((w) => w.text.trim())
   const tokens = s.text.match(/\S+/gu) ?? []
   const changes = diffArrays(
     words.map((w) => w.text),
@@ -205,13 +209,14 @@ export const SyncedText = memo(function SyncedText({
     </span>
   )
 })
-export function AudioReview({ section }: { section: Section }) {
-  const { track, audio, time, setTime, seek } = usePlayback(
-    section.id,
-    section.audioId,
-    undefined,
-    section.audioOffset,
-  )
+export function AudioReview({
+  section,
+  player,
+}: {
+  section: Section
+  player: ReturnType<typeof usePlayback>
+}) {
+  const { track, audio, time, setTime, seek } = player
   const t = useText()
   if (!track) return null
   return (

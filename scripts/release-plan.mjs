@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { basename, join } from 'node:path'
 import { deepEqual, ok, equal } from 'node:assert/strict'
 import app from '../package.json' with { type: 'json' }
-const dir = 'artifacts/release'
+const dir = 'artifacts/release-' + app.version
 const packages = JSON.parse(await readFile(join(dir, 'packages.json'), 'utf8'))
 const order = [...Object.keys(app.dependencies), app.name]
 equal(packages.length, order.length)

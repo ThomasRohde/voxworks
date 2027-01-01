@@ -6,18 +6,21 @@ import {
   Play,
   Square,
   AudioLines,
+  VolumeX,
   MicOff,
   MonitorSpeaker,
   SlidersHorizontal,
+  ArrowUpRight,
   Globe2,
   LoaderCircle,
   Download,
   ChevronDown,
 } from 'lucide-react'
 import { activeProfile, clock, type Doc } from '../../shared/schema.ts'
-import { languages, type Choice } from '../../shared/languages.ts'
+import { languages, locales, type Choice } from '../../shared/languages.ts'
 import { useText } from '../i18n.ts'
-import { useStudio, panel, updateProfile, display } from '../store.ts'
+import { PairKeys } from './PairKeys.tsx'
+import { useStudio, panel, updateProfile, display, manualPair } from '../store.ts'
 import {
   cancel,
   pause,
@@ -28,11 +31,13 @@ import {
   muteMic,
   needed,
   holdLanguage,
+  takeLanguage,
 } from '../speech/controller.ts'
 import { signalFloor } from '../speech/level.ts'
 import { canShareAudio, type AudioInput } from '../speech/media.ts'
 import { IconButton, Language, Picker, size } from './ui.tsx'
 import { loopback } from '../platform/service.ts'
+import { SpeakerToggle } from './Speakers.tsx'
 
 export function Recognition({ disabled = false }: { disabled?: boolean }) {
   const t = useText()
@@ -47,6 +52,18 @@ export function Recognition({ disabled = false }: { disabled?: boolean }) {
       change={(recognition) => updateProfile({ recognition })}
     />
   )
+}
+function TakeLanguage({value}:{value:Choice}){
+  const t=useText()
+  const {models}=useStudio()
+  const options:{value:Choice;name:string}[]=[]
+  if (!needed('auto',models).length) options.push({value:'auto',name:t('auto')})
+  for (const language of locales) {
+    if (!needed(language,models).length)
+      options.push({value:language,name:languages[language].name})
+  }
+  return <Picker<Choice> label={t('takeLanguage')} title={t('takeLanguageHint')}
+    compact value={value} options={options} disabled={options.length<2} change={takeLanguage}/>
 }
 export function MicSelect({ disabled = false, activeLabel }: { disabled?: boolean; activeLabel?: string }) {
   const t = useText()
@@ -125,8 +142,9 @@ export function InputSelect({ compact = false }: { compact?: boolean }) {
     />
   )
 }
-function ShareGuide() {
+function ShareGuide({ compact }: { compact: boolean }) {
   const t = useText()
+  const [more, toggle] = useState(false)
   const { audioInput, data } = useStudio()
   const keeping = data.settings.saveAudio && data.settings.saveDocuments
   if (!canShareAudio())
@@ -139,15 +157,43 @@ function ShareGuide() {
     <div className="share-guide" role="note">
       <MonitorSpeaker />
       <div>
-        <p>{t('shareHow')}</p>
+        {compact && (
+          <button className="link share-help" aria-expanded={more} onClick={() => toggle(!more)}>
+            {t('shareHelp')}
+            <ChevronDown />
+          </button>
+        )}
+        {(!compact || more) && (
+          <>
+            {audioInput === 'system' && <p>{t('tabGuide')}</p>}
+            <p>{t('shareHow')}</p>
+          </>
+        )}
         <p>
           {t('shareConsent')} {audioInput === 'both' && t('independentMic')}
         </p>
       </div>
-      <button className="link" onClick={() => panel('settings')} title={t('saveAudio')}>
-        <SlidersHorizontal />
-        {t(keeping ? 'transcriptAudio' : 'transcriptOnly')}
-      </button>
+      <div className="share-actions">
+        <button className="link" onClick={() => panel('settings')} title={t('saveAudio')}>
+          <SlidersHorizontal />
+          {t(keeping ? 'transcriptAudio' : 'transcriptOnly')}
+        </button>
+        {audioInput === 'system' && (!compact || more) && (
+          <a
+            className="practice-link"
+            href={
+              './#tab-audio/' +
+              data.settings.ui +
+              '/' +
+              (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('openPractice')} <ArrowUpRight aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </div>
   )
 }
@@ -171,8 +217,12 @@ export function Recorder({ doc }: { doc: Doc }) {
     seconds,
     levels,
     partial,
+    handover,
+    wordQueue,
+    timingWarning,
     hasWords,
     lastSound,
+    lastShared,
     micLabel,
     lang,
     probability,
@@ -190,7 +240,8 @@ export function Recorder({ doc }: { doc: Doc }) {
     surface === 'browser' ? 'tabAudio' : surface === 'window' ? 'windowAudio' : 'systemAudio',
   )
   const stateLabel = t(sharing ? 'shareWaiting' : phase)
-  const pair = !!bilingual && doc.kind === 'dictate'
+  const manual = doc.kind === 'dictate' && profile.languagePair?.enabled ? profile.languagePair : undefined
+  const pair = (!!bilingual || !!manual) && doc.kind === 'dictate'
   const ready = needed(profile.recognition, models, pair).length === 0
   const bytes = modelsChecked ? downloadBytes(profile.recognition, models, pair) : 0
   const loading = phase === 'download'
@@ -199,15 +250,23 @@ export function Recorder({ doc }: { doc: Doc }) {
   const action = label === 'download' ? t('getModel') + ' · ' + size(bytes) : t(label)
   const elapsed = busy ? seconds : doc.sections[doc.index].duration
   function feedback() {
+    // A still-open share may go quiet if playback pauses or the player fails.
+    // The browser gives us audio levels, never the source tab's internal state.
+    if (share && seconds - lastShared >= 10 && (lastShared > 0 || both)) return 'sharedQuiet'
+    if (timingWarning && hasWords) return 'reviewTimer'
+    if (!pair && lock==='auto' && lang && probability!==undefined && probability<.7 &&
+        seconds<15 && (partial||hasWords)) return 'verifyChoice'
     if (partial) return 'provisional'
     if (!lastSound && !hasWords && seconds >= 2.4) return share ? 'sharedNoInput' : 'noInput'
     if (!lang && lastSound && seconds < 5) return 'identifying'
     if (!hasWords && seconds >= 2.4) return 'waitingSpeech'
     return 'listening'
   }
+  const cue = phase === 'recording' ? feedback() : undefined
+  const quiet = cue === 'sharedQuiet' || cue === 'sharedNoInput' || cue === 'noInput'
   return (
     <section className="transport" aria-label={t('record')}>
-      {share && !busy && <ShareGuide />}
+      {share && !busy && <ShareGuide compact={elapsed > 0} />}
       {busy && (
         <div className="live" aria-live="polite">
           <div>
@@ -218,7 +277,7 @@ export function Recorder({ doc }: { doc: Doc }) {
               : recording && (
                   <span
                     title={
-                      probability ? t('recognition') + ' · ' + Math.round(probability * 100) + '%' : undefined
+                      probability!==undefined ? t('languageScore') + ' · ' + Math.round(probability * 100) + '%' : undefined
                     }
                   >
                     · {lang ? languages[lang].name : t('auto')}
@@ -226,7 +285,22 @@ export function Recorder({ doc }: { doc: Doc }) {
                 )}
           </div>
           {loading && <progress aria-label={t('download')} max={1} value={progress} />}
-          {phase === 'recording' && <p>{t(feedback())}</p>}
+          {wordQueue >= 5 && (
+            <p className="live-lag">
+              {t('asrLag')} · {wordQueue} s
+            </p>
+          )}
+          {cue && (quiet || wordQueue < 5) && (
+            <p className={quiet || cue==='reviewTimer' ? 'live-quiet' : undefined}>
+              {quiet && <VolumeX size={16} aria-hidden="true" />}
+              {t(cue)}
+            </p>
+          )}
+        </div>
+      )}
+      {recording && manual && handover && (
+        <div className="pair-preview" aria-live="off" lang={lock}>
+          <span>{t('pairNext')}</span> {handover}
         </div>
       )}
       <div className={'deck ' + phase}>
@@ -281,13 +355,15 @@ export function Recorder({ doc }: { doc: Doc }) {
             })}
           </div>
         </div>
-        {pair ? (
+        {manual ? (
+          <PairKeys pair={manual} recording={recording} busy={busy} lock={lock} decoded={lang}/>
+        ) : pair ? (
           <div className="input-language pair-language">
             {recording ? (
               <div className="language-lock" role="group" aria-label={t('recognition')}>
                 {(
                   [
-                    ['auto', 'autoShort', t('autoShort')],
+                    ['auto', 'pairBeta', t('pairBeta')],
                     ['da-DK', 'lockDanish', 'DA'],
                     ['en-GB', 'lockEnglish', 'EN'],
                   ] as const
@@ -311,15 +387,20 @@ export function Recorder({ doc }: { doc: Doc }) {
                 title={t('bilingual')}
               >
                 <Globe2 />
-                <span>DA + EN</span>
+                <span>DA + EN · Beta</span>
                 <ChevronDown />
               </button>
             )}
           </div>
         ) : (
-          <div className="input-language">
+          <div className={'input-language' + (!busy && doc.kind === 'dictate' ? ' with-pair' : '')}>
             <Globe2 />
-            <Recognition disabled={busy} />
+            {recording ? <TakeLanguage value={lock??profile.recognition}/> : <Recognition disabled={busy} />}
+            {!busy && doc.kind === 'dictate' &&
+              <button type="button" className="pair-enable" title={t('pairHint')+' '+t('pairKeys')}
+                aria-label={t('pairTitle')} onClick={() => manualPair(true)}>
+                {t('pairTitle')} <span>DA ↔ EN</span>
+              </button>}
           </div>
         )}
       </div>
@@ -357,6 +438,7 @@ export function Recorder({ doc }: { doc: Doc }) {
             recording && <span className="shared-name">{sourceName}</span>
           )}
         </div>
+        <SpeakerToggle />
         <button className="link" disabled={busy} onClick={() => panel('models')}>
           {!modelsChecked ? <LoaderCircle className="spin" /> : ready ? <Check /> : <Download />}
           {bytes

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "preregistered": "2026-12-31T09:01Z",
+  "main": "Six-language arithmetic mean of per-language normalized word error rates on untouched human FLEURS utterances, automatic live CPU without hints, dictionaries or personal changes. Paired 0.2.0 vs 0.3.0 Balanced. No speaker recognition in the isolated word benchmark. Check concurrent speakers separately.",
+  "targets": {
+    "relativeReductionPercent": 10,
+    "maximumRegressionPoints": 0.5,
+    "confidence": "Two-sided 95% paired percentile cluster bootstrap. Report estimates and intervals even when inconclusive. Treat >0.5 percentage point observed regression on any language as a material miss. Require a macro improvement plus per-language tolerance and safety checks to recommend Balanced."
+  },
+  "source": {
+    "id": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "license": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/google/fleurs",
+    "representation": "Human read prompts. Speaker IDs unavailable in TSV. Do not claim speaker disjointness between dev and test."
+  },
+  "languages": {
+    "da-DK": "da_dk",
+    "sv-SE": "sv_se",
+    "nb-NO": "nb_no",
+    "lt-LT": "lt_lt",
+    "fi-FI": "fi_fi",
+    "en-US": "en_us"
+  },
+  "separatePreferences": {
+    "en-GB": "Use matching speech, same model and language code. No UK accent claim.",
+    "nn-NO": "Require Nynorsk references for a Nynorsk score. Testing the preference against Bokmål is diagnostic only."
+  },
+  "splits": {
+    "development": {
+      "split": "dev",
+      "min": 20
+    },
+    "validation": {
+      "split": "dev",
+      "min": 24
+    },
+    "evaluation": {
+      "split": "test",
+      "min": 110,
+      "minWords": 2050
+    },
+    "reserve": {
+      "split": "train",
+      "min": 150,
+      "minWords": 2050
+    }
+  },
+  "selection": "First eligible recordings in upstream archive order until both minima met or exhausted. Exclude prior and smoke prompts, prior hashes, repeated prompt ID, repeated normalized text or bytes. Treat siblings and perturbations as one cluster. Freeze before inference. If undersized report and use reserve as independent supplementary evidence only. Never pool these sets.",
+  "comparisons": [
+    "manual live",
+    "known-language file",
+    "automatic live"
+  ],
+  "presets": [
+    "Live",
+    "Balanced",
+    "Precision"
+  ],
+  "scoring": {
+    "strict": "NFC, case, punctuation, numeric notation, whitespace tokenization",
+    "normal": "NFC locale lowercase. Unicode letters, marks, digits, internal apostrophes, decimals and negative signs preserved. No number-to-word normalization or diacritic removal.",
+    "errors": "Fix Levenshtein tie order to match, substitution, deletion, insertion. Count every reference token on empty or failed output as deleted. Include insertions on silence separately.",
+    "paired": "Same ordered content hashes, reference digests, locale, clip times, corpus and mode. Bootstrap speaker if known else recording. Macro stratified by language and pooled by token. Preserve each arm."
+  },
+  "seed": 122631,
+  "bootstrap": 5000
+}

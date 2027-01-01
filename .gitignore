@@ -7,9 +7,12 @@ test-results/
 public/engine/
 public/models/
 *.tsbuildinfo
+__pycache__/
 *.tgz
 .codex/
 bin/voxworks.mjs
 bin/provider-host.mjs
 output/playwright/
 /PROGRESS.md
+/docs/evidence/
+/docs/study/

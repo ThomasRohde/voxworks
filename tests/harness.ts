@@ -1,4 +1,4 @@
-import { chromium, type Page } from 'playwright'
+import { chromium, type Browser, type Page } from 'playwright'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { existsSync } from 'node:fs'
@@ -6,6 +6,17 @@ import { readFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { extname, join, resolve, dirname, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 import type { AddressInfo } from 'node:net'
+
+// Only for browsers created by the headless test harness. Close each
+// private context explicitly so tabs are removed before process teardown.
+// Never attach to a user's running browser or close any other context.
+export async function closeTestBrowser(browser: Browser) {
+  const results = await Promise.allSettled(browser.contexts().map(ctx => ctx.close()))
+  await browser.close()
+  if(results.some(result=>result.status==='rejected')) {
+    console.warn('Private context disconnected before teardown')
+  }
+}
 
 export async function scratch() {
   const parent = resolve(tmpdir())
@@ -28,7 +39,7 @@ export function close(server: Server) {
   server.closeAllConnections()
   return new Promise<void>((ok) => server.close(() => ok()))
 }
-export async function pages() {
+export async function pages(root:string|(()=>string) = 'dist') {
   const base = '/teams/voxworks/'
   const visits: string[] = []
   const inject: { next?: 'stall' | 'corrupt' | 'deny' } = {}
@@ -49,7 +60,7 @@ export async function pages() {
     if (path.startsWith(base) && !path.includes('..')) {
       const file = path.slice(base.length) || 'index.html'
       try {
-        const body = await readFile(join('dist', file))
+        const body = await readFile(join(typeof root==='function'?root():root, file))
         if (file.startsWith('models/')) {
           const fault = inject.next
           delete inject.next
@@ -90,8 +101,10 @@ export async function pages() {
 export const executablePath =
   process.env.TEST_CHROMIUM ||
   [
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    // Prefer a separate browser from the normal Windows app launcher.
+    // Set TEST_CHROMIUM explicitly to verify a particular installed browser.
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   ].find((p) => existsSync(p))
 export async function browser(
   profile: string,

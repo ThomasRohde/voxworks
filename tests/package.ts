@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { registry, npx, npm } from './registry.ts'
+import { registry, npx, npm, packageCount } from './registry.ts'
 import { browser, button, ready, scratch, listen, close, shot, liveEnglish } from './harness.ts'
 import samples from './speech/references.json' with { type: 'json' }
 import { files } from '../shared/languages.ts'
@@ -78,7 +78,7 @@ try {
   const stop = await start(['voxworks', ...commands])
   results.coldLaunchMs = Math.round(performance.now() - before)
   console.log('acquired', server.requests)
-  assert.equal(server.requests.filter((path) => path.endsWith('.tgz')).length, 7)
+  assert.equal(server.requests.filter((path) => path.endsWith('.tgz')).length, packageCount)
   assert.deepEqual(await readdir(join(env.VOXWORKS_HOME, 'models')), [])
   const warm = await runOnce(['--offline', 'voxworks', ...commands])
   assert.match(warm, /Reusing/)
@@ -169,7 +169,7 @@ try {
   results.staticAssetsMatch = true
   assert.equal(
     (await readdir(join(installed, 'node_modules'))).filter((name) => !name.startsWith('.')).length,
-    7,
+    packageCount,
   )
   await server.close()
   closed = true
@@ -231,7 +231,7 @@ try {
   results.registryGets = server.requests
   results.upgradeVersion = next
   results.ignoreScripts = env.npm_config_ignore_scripts
-  results.actualPackages = server.packages.slice(0, 7)
+  results.actualPackages = server.packages.slice(0, packageCount)
   await writeFile('artifacts/package-test.json', JSON.stringify(results, null, 2))
   console.log('PASS isolated registry, same assets, upgrade, offline restart, persistent correction')
 } finally {

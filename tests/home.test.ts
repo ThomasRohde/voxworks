@@ -35,7 +35,7 @@ test('home recovers a malformed file and keeps evidence, migrates v0 and rejects
   assert.equal(restored.state.settings.theme, 'dark')
   const preserved = (await readdir(join(dir, 'backups'))).find((f) => f.startsWith('config.json.damaged-'))!
   assert.equal(await readFile(join(dir, 'backups', preserved), 'utf8'), '{broken')
-  const future = JSON.stringify({ version: 2, data: {} })
+  const future = JSON.stringify({ version: 3, data: {} })
   await writeFile(file, future)
   await assert.rejects(readHome(dir), /Newer/)
   assert.equal(await readFile(file, 'utf8'), future)

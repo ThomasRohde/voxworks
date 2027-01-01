@@ -1,5 +1,7 @@
-import { rate, waveSource, type AudioSource } from '../../shared/audio.ts'
+import {downmix} from '../../shared/quality/channels.ts'
+import { rate, waveSource, audioSpan, type Span, type AudioSource } from '../../shared/audio.ts'
 import { getAudio } from '../platform/service.ts'
+import { EchoGuard } from './echo.ts'
 
 export async function decode(input: Blob): Promise<AudioSource> {
   const wave = await waveSource(input)
@@ -12,12 +14,20 @@ export async function decode(input: Blob): Promise<AudioSource> {
     const channels = Array.from({ length: decoded.numberOfChannels }, (_, i) => decoded.getChannelData(i))
     return {
       duration: decoded.duration,
-      async *chunks() {
-        for (let i = 0; i < decoded.length; i += 2 * rate) {
+      async *chunks(span?:Span) {
+        const bounds=audioSpan(span,decoded.length)
+        if(bounds.from>=bounds.to)return
+        for (let i = Math.floor(bounds.from/(2*rate))*2*rate; i < bounds.to; i += 2 * rate) {
+          const select=(c:Float32Array)=>span?c.slice(Math.max(0,bounds.from-i),bounds.to-i):c
+          if(channels.length===2){
+            const end=Math.min(decoded.length,i+2*rate)
+            yield select(downmix(channels[0].subarray(i,end),channels[1].subarray(i,end)))
+            continue
+          }
           const chunk = new Float32Array(Math.min(decoded.length - i, 2 * rate))
           for (const channel of channels)
             for (let k = 0; k < chunk.length; k++) chunk[k] += channel[i + k] / channels.length
-          yield chunk
+          yield select(chunk)
         }
       },
     }
@@ -66,6 +76,7 @@ export async function playback(id: string, audioId?: string, offset = 0): Promis
 }
 export type AudioInput = 'mic' | 'system' | 'both'
 export type InputLevels = { mic: number; system: number }
+export type SourceFrame = { first: Float32Array; second?: Float32Array; echo: boolean }
 export type EndReason = 'device' | 'shareEnded' | 'audioError'
 export function canShareAudio() {
   return typeof navigator.mediaDevices?.getDisplayMedia === 'function'
@@ -117,12 +128,14 @@ async function requestSharedAudio() {
 export async function capture(
   { input, deviceId, voiceFocus }: { input: AudioInput; deviceId: string; voiceFocus: boolean },
   signal: AbortSignal,
-  onPCM: (pcm: Float32Array, levels: InputLevels) => void,
+  onPCM: (pcm: Float32Array, levels: InputLevels, sources: SourceFrame) => void,
   onEnd: (reason: EndReason) => void,
   onMicRequest: () => void,
 ) {
-  // Keep the browser's native capture clock. The worklet converts to the model rate.
-  const context = new AudioContext({ latencyHint: 'interactive' })
+  // Give the recorder some scheduling margin under concurrent CPU work.
+  // This is a latency hint only. Use the actual clock and native sample
+  // rate. Never manufacture packets to make wall time and audio agree.
+  const context = new AudioContext({ latencyHint: 0.05 })
   const tracks = new Set<MediaStreamTrack>()
   const connections: AudioNode[] = []
   let mic: MediaStreamTrack | undefined
@@ -193,46 +206,78 @@ export async function capture(
     await context.audioWorklet.addModule('./recorder.js')
     signal.throwIfAborted()
     const sink = new AudioWorkletNode(context, 'voxworks-recorder', {
-      channelCount: 1,
+      // Web Audio would otherwise destroy opposite-phase speech before
+      // our processor can inspect either side of the approved share.
+      channelCount: shared ? 2 : 1,
+      processorOptions: { stereo: !!shared },
       channelCountMode: 'explicit',
+      numberOfInputs: input === 'both' ? 2 : 1,
       numberOfOutputs: 0,
     })
     sink.onprocessorerror = () => ended('audioError')
     let complete: () => void = () => {}
-    function connect(track?: MediaStreamTrack) {
-      if (!track) return () => 0
+    const guard = input === 'both' ? new EchoGuard() : undefined
+    function connect(track: MediaStreamTrack | undefined, index: number) {
+      if (!track) return
       const source = context.createMediaStreamSource(new MediaStream([track]))
-      connections.push(source)
-      if (input !== 'both') {
-        source.connect(sink)
-        return () => 0
-      }
-      // Sum at a common clock, with headroom for simultaneous speakers.
-      // No node connects to the audio output, avoiding a playback feedback loop.
-      const level = context.createAnalyser()
-      const attenuate = context.createGain()
-      attenuate.gain.value = 0.5
-      source.connect(level).connect(attenuate).connect(sink)
-      connections.push(level, attenuate)
-      const window = new Float32Array(level.fftSize)
-      return () => {
-        level.getFloatTimeDomainData(window)
-        return maxLevel(window)
+      connections[index] = source
+      source.connect(sink, 0, index)
+    }
+    connect(mic, 0)
+    connect(shared, input === 'both' ? 1 : 0)
+    sink.port.onmessage = ({ data }) => {
+      if (!data) return complete()
+      if (Array.isArray(data)) {
+        const [first, second] = data as [Float32Array, Float32Array]
+        const echo = guard!.clean(first, second)
+        const mix = new Float32Array(first.length)
+        for (let i = 0; i < mix.length; i++) mix[i] = (first[i] + second[i]) * 0.5
+        onPCM(mix, { mic: maxLevel(first), system: maxLevel(second) }, { first, second, echo })
+      } else {
+        const level = maxLevel(data)
+        onPCM(data, { mic: mic ? level : 0, system: shared ? level : 0 }, { first: data, echo: false })
       }
     }
-    const micLevel = connect(mic)
-    const systemLevel = connect(shared)
-    sink.port.onmessage = ({ data }) => {
-      if (data) onPCM(data, { mic: micLevel(), system: systemLevel() })
-      else complete()
+    let paused = false
+    let micMuted = false
+    // A discontinuous MediaStream in Chromium can emit its buffered tail
+    // with the next sound, even after disabled frames. Recreate only the
+    // Web Audio input node on re-enable, retaining the approved track and
+    // the shared recorder clock. Never re-prompt or substitute an input.
+    function setTrack(track: MediaStreamTrack | undefined, index: number, enabled: boolean) {
+      if (!track || track.enabled === enabled || track.readyState !== 'live') return
+      if (!enabled) {
+        track.enabled = false
+        return
+      }
+      connections[index].disconnect()
+      track.enabled = true
+      connect(track, index)
+    }
+    function enableTracks() {
+      if (ending || signal.aborted) return
+      try {
+        setTrack(mic, 0, !paused && !micMuted)
+        setTrack(shared, input === 'both' ? 1 : 0, !paused)
+      } catch {
+        stopInputs()
+        queueMicrotask(() => onEnd('audioError'))
+      }
     }
     return {
       label: mic?.label,
       surface,
       muteMic: (mute: boolean) => {
-        if (mic && shared) mic.enabled = !mute
+        if (!mic || !shared) return
+        micMuted = mute
+        enableTracks()
       },
-      pause: (paused: boolean) => sink.port.postMessage(paused ? 'pause' : 'resume'),
+      pause: (next: boolean) => {
+        paused = next
+        enableTracks()
+        guard?.reset()
+        sink.port.postMessage(paused ? 'pause' : 'resume')
+      },
       stop: async () => {
         stopInputs()
         await new Promise<void>((resolve) => {
@@ -240,6 +285,7 @@ export async function capture(
           sink.port.postMessage('stop')
           setTimeout(resolve, 200)
         })
+        guard?.reset()
         sink.port.close()
         release()
       },

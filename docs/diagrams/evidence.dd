@@ -1,0 +1,24 @@
+sequence "When words need a second listen"
+about "Live words stay available. Extra checks have a time budget. You decide what to accept."
+
+input sound "Local audio"
+service words "Live words"
+service check "Short review"
+service reader "Reviewer"
+store note "Document"
+
+sound -> words "Audio and time" focal
+words -> note "First reading"
+opt "Balanced or Precision"
+  words -> check "Recent sound only"
+  opt "Auto-detect · Beta"
+    check -> check "Compare language votes"
+  opt "Possible gap"
+    check -> check "Check for speech"
+  check -> reader "Timed evidence"
+  check -> check "Forget samples"
+note -> reader "Find names, figures or gaps"
+opt "Recording available"
+  reader -> sound "Play the passage"
+  sound -> reader "Local audio" return
+reader -> note "Confirm, correct or undo"

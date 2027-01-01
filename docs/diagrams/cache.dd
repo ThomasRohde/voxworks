@@ -1,11 +1,13 @@
 bar "Asset packages fetched by npm"
-about "A clean install fetched 153.45 MB of assets. The simulated app upgrade reused all six archives from npm's cache."
+about "Upgrading from 0.1.0 reuses 153.45 MB in the npm cache. Three new archives provide speaker labels. Launcher excluded."
 unit "MB of package archives"
-columns "Clean install" "App upgrade"
+columns "Clean 0.2.0 install" "From 0.1.0"
 
 bar "Nordic" 38.29 0
 bar "Uralic" 37.79 0
 bar "Baltic" 36.82 0
 bar "English" 33.42 0
-bar "Language ID" 3.89 0
-bar "Engine" 3.24 0
+bar "Voice embeddings" 24.66 24.66
+bar "ONNX Runtime" 11.06 11.06
+bar "Engine and language ID" 7.12 0
+bar "Segmentation" 5.48 5.48

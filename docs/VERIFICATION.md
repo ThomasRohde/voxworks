@@ -1,6 +1,22 @@
 # Voxworks Studio verification
 
+## Language Pair in a shared tab
+
+After packing, use separate run names for each campaign. Set `TEST_CHROMIUM` to an installed supported Chromium browser. On Windows the example selects Chrome. These tests use a unique local sample tab, disable audio output, isolate the browser profile and never call a real microphone.
+
+```powershell
+$env:TEST_CHROMIUM = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$env:MODE = 'cpu'
+$env:RUN_ID = 'manual-' + (Get-Date -Format yyyyMMddHHmmss)
+npm run test:quality:pair
+npm run test:quality:pair -- --pages
+```
+
+The [test](../tests/accuracy/manual-pair.ts) runs a packed npx installation from a disposable registry or a static subpath after stopping its server and taking the context offline. It alternates two controlled human speech samples over six turns. It checks a fresh manual preference, a second profile, a held key, four F8 switches, one button switch while paused, transcription, sample accounting, timestamps, recurring speaker IDs and saved language runs. Reports in `artifacts/paired/switches/` include the event-to-control, next animation frame, decoder start and first-word times in milliseconds. The frame is a scheduling observation. First words include the source gap. This check is separate from the held-out word error study and genuine Teams or YouTube playback.
+
 **Windows release 0.1.0 · 30 December 2026**
+
+This historical report covers 0.1.0. See the [0.3.0 verification summary](CHANGELOG.md#verification-and-limitations). The [0.2.0 verification record](DIARIZATION.md) covers the separate, unpublished speaker candidate.
 
 ## Public npm verification
 

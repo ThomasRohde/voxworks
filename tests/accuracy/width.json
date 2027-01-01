@@ -1,0 +1,14 @@
+{
+  "frozenAt": "2026-12-31T21:30:52Z",
+  "role": "Exploratory file-import comparison for the optional Precision preset only. One planned comparison of width 8 vs 4. Never alter live recognition, the automatic language detector or Balanced based on this trial.",
+  "reason": "In the first 64 development examples a wider search removed five imported word errors and added none. That interim observation selected the question. Report the full 120 independently. There is no claim of improvement until an independent validation run finishes. Choosing between widths is an experiment, not evidence of deployment readiness.",
+  "manifest": "e2de18e099f9655f0d1c5b28b2b5fdaf7e2fec927ebe6be185fa75488f734177",
+  "widths": [
+    4,
+    8
+  ],
+  "stage": "validation",
+  "n": 144,
+  "criteria": "Require a lower macro normalized word error rate in the full development trial and the separate validation study. Validation must have a paired 95% change interval wholly below zero, no locale worse by more than 0.5 points and no new aggregate edits for values, dates, units, currency, negations or commitments. Require all observations, no empty outputs, CPU faster than real time and less than 1.5 times the width 4 wall time. Evaluate preset effects again in the main study. Do not select by individual test language or re-fit on validation.",
+  "noLiveChanges": true
+}

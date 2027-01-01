@@ -1,3 +1,4 @@
+import { earlierRoot } from './diarization/fixtures.ts'
 // Unpublished rehearsal, including a path with spaces. The server may reach
 // only its own loopback origin. No development build or real profile is used.
 import { spawn } from 'node:child_process'
@@ -25,7 +26,7 @@ async function rehearsalInput() {
   const quiet = (seconds: number) => new Float32Array(seconds * rate)
   const frames: Float32Array[] = [quiet(0.5)]
   for (const id of ['da-DK/voices-dev/3.wav', 'en-US/voices-dev/7.wav']) {
-    const audio = await waveSource(new Blob([await readFile(join('.scratch/accuracy', id))]))
+    const audio = await waveSource(new Blob([await readFile(join(earlierRoot, id))]))
     assert(audio)
     for await (const frame of audio.chunks()) frames.push(frame)
     frames.push(quiet(3))
@@ -104,7 +105,7 @@ async function run(bad: boolean) {
         console.log('Read aloud, synthetic virtual input only', voices)
         await press('Back')
       }
-      await press('Pick from agenda')
+      await press('Pick from agenda or file')
       await page.getByLabel('Paste names or agenda text').fill(agenda)
       await press('Project Nordlys')
       await press('Azure DevOps')

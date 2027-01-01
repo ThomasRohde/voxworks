@@ -2,11 +2,11 @@
 
 **Windows evaluation · 30 December 2026 · Voxworks 0.1.0**
 
-Select the spoken language if you know it. For colleagues who alternate between Danish and English, use **Dictate → Meeting setup → Danish + English**. Pause between turns. Use **DA** or **EN** to lock a short response. After stopping, use **Meeting review** to check figures and commitments in context.
+Select the spoken language directly. For alternating Danish and English in 0.3.0, use **Dictate → [Language Pair](LANGUAGES.md#language-pair)** and press **F8** between turns. Automatic identification and multilingual switching are opt-in Beta features. Their historical results below describe those modes separately. A difference between manual and automatic scores cannot be attributed to a version upgrade. After stopping, use **Meeting review** to check figures and commitments in context.
 
 The strongest measured improvement came from giving the language detector slightly more speech. The four speech packs, language identifier and WebAssembly engine are unchanged. No model was trained. The baseline uses the ordinary installed npm assets with no personal corrections, company data, agenda, cloud service or dictionary hints.
 
-## Standard live Auto-detect
+## Standard live Auto-detect · Beta
 
 We scored 636 distinct public recordings with 16,624 reference words and 2 hours 2 minutes of audio. Each started a new recognition session. We compared the earlier and revised first-language decisions, then measured the resulting word edits. Smaller percentages are better.
 

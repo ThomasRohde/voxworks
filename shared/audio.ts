@@ -1,7 +1,17 @@
+import {downmix} from './quality/channels.ts'
 export const rate = 16000
+// Sample indices use the 16 kHz recognition clock after resampling.
+export type Span={from:number;to:number}
+export function audioSpan(range:Span|undefined,length:number) {
+  if(!range)return {from:0,to:length}
+  const {from,to}=range
+  if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<0||to<=from)
+    throw new RangeError('Invalid audio range')
+  return {from:Math.min(length,from),to:Math.min(length,to)}
+}
 export interface AudioSource {
   duration: number
-  chunks: () => AsyncGenerator<Float32Array>
+  chunks: (span?:Span) => AsyncGenerator<Float32Array>
 }
 export function combine(chunks: Float32Array[]) {
   const result = new Float32Array(chunks.reduce((n, c) => n + c.length, 0))
@@ -59,8 +69,15 @@ export async function waveSource(input: Blob): Promise<AudioSource | null> {
   const duration = frames / hz
   return {
     duration,
-    async *chunks() {
-      for (let base = 0; base < frames; base += hz * 2) {
+    async *chunks(span?:Span) {
+      // Preserve the original downmix decision and fractional sample phase
+      // at a seek point by reading the same two-second aligned blocks.
+      const bounds=audioSpan(span,Math.floor(frames*rate/hz))
+      const first=Math.floor(bounds.from/(2*rate))
+      if(bounds.from>=bounds.to)return
+      for (let base = first*hz*2; base < frames; base += hz * 2) {
+        const offset=base/(hz*2)*2*rate
+        if(offset>=bounds.to)break
         const count = Math.min(hz * 2, frames - base)
         const d = new DataView(
           await input.slice(start + base * stride, start + (base + count) * stride).arrayBuffer(),
@@ -76,14 +93,29 @@ export async function waveSource(input: Blob): Promise<AudioSource | null> {
                 : bits === 24
                   ? ((d.getInt16(i + 1, true) << 8) + d.getUint8(i)) / 8388608
                   : d.getInt32(i, true) / 2147483648
+        const stereo=channels===2?new Float32Array(pcm.length):undefined
         for (let j = 0; j < pcm.length; j++) {
           const from = Math.floor((j * hz) / rate),
             to = Math.max(from + 1, Math.floor(((j + 1) * hz) / rate))
           let sum = 0
-          for (let i = from * stride; i < to * stride; i += bits / 8) sum += read(i)
-          pcm[j] = Math.max(-1, Math.min(1, sum / (channels * (to - from)))) || 0
+          if(stereo){
+            let other=0
+            for(let i=from*stride;i<to*stride;i+=stride){
+              sum+=read(i)
+              other+=read(i+bits/8)
+            }
+            pcm[j]=sum/(to-from)
+            stereo[j]=other/(to-from)
+          }else{
+            for (let i = from * stride; i < to * stride; i += bits / 8) sum += read(i)
+            pcm[j] = Math.max(-1, Math.min(1, sum / (channels * (to - from)))) || 0
+          }
         }
-        if (pcm.length) yield pcm
+        if (pcm.length) {
+          const samples=stereo?downmix(pcm,stereo):pcm
+          if(!span)yield samples
+          else yield samples.slice(Math.max(0,bounds.from-offset),bounds.to-offset)
+        }
       }
     },
   }

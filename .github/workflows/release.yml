@@ -29,6 +29,11 @@ jobs:
       - run: npm run test:provider
       - run: npm run test:browser
       - run: npm run test:package
+      - run: npm run test:speakers:ui
+      - run: npm run test:speakers:ui -- --pages
+      - run: npm run test:speakers:practice
+      - run: npm run test:speakers:practice -- --pages
+      - run: npm run test:speakers:cache
       - run: npm run test:demo
       - run: npm run test:offline
       - run: npm run release:plan
@@ -38,5 +43,8 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           path: |
-            artifacts/release/
+            artifacts/release-0.3.0/
+            artifacts/diarization/ui-*.json
+            artifacts/diarization/practice-*.json
+            artifacts/diarization/cache-pages.json
             artifacts/*.json

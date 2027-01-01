@@ -1,7 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { agendaSuggestions } from '../../shared/agenda.ts'
 import { SoundcheckDialog } from './Soundcheck.tsx'
-import { AudioLines } from 'lucide-react'
+import {AudioLines, FileUp, X} from 'lucide-react'
+import { applies } from '../../shared/corrections.ts'
+import type { Locale } from '../../shared/languages.ts'
+import { fileLimit, formats, suggestions, relevant, type Preview } from '../../shared/quality/context.ts'
 import {
   ArrowLeft,
   Check,
@@ -26,7 +29,7 @@ import {
 } from '../../shared/vocabulary.ts'
 import { entries, selectDictionaries } from '../../shared/catalogue.ts'
 import { useText } from '../i18n.ts'
-import { change, display, panel, useStudio } from '../store.ts'
+import { change, display, panel, useStudio, manualPair } from '../store.ts'
 import { Dialog, Picker, Toggle } from './ui.tsx'
 
 const icons = { banking: Landmark, it: Server, meetings: MessagesSquare }
@@ -38,10 +41,14 @@ const examples = {
 const names = { da: 'Dansk', en: 'English' }
 
 function Agenda({
+  locale,
+  known,
   existing,
   close,
   save,
 }: {
+  locale: Locale
+  known: string[]
   existing: string[]
   close: () => void
   save: (list: string[]) => void
@@ -49,8 +56,25 @@ function Agenda({
   const t = useText()
   const [agenda, paste] = useState('')
   const [list, pick] = useState(existing)
-  const suggestions = useMemo(() => agendaSuggestions(agenda), [agenda])
-  const rows = meetingTerms([...list, ...suggestions].join(','))
+  const source=useRef<HTMLInputElement>(null)
+  const [preview,setPreview]=useState<Preview>()
+  const [problem,setProblem]=useState('')
+  const [reading,setReading]=useState(false)
+  const pasted=useMemo(()=>[...relevant(agenda,known,locale),...agendaSuggestions(agenda)],[agenda,locale,known])
+  const rows = meetingTerms([...list,...(preview?.terms??[]), ...pasted].join(',')).slice(0,60)
+  async function open(file:File){
+    if(reading)return
+    setReading(true)
+    setProblem('')
+    setPreview(undefined)
+    try{
+      if(file.size>fileLimit)throw Error('contextSize')
+      const buffer=new Uint8Array(await file.arrayBuffer())
+      try{setPreview(suggestions(file.name,buffer,locale,known))}
+      finally{buffer.fill(0)}
+    }catch(error){setProblem(error instanceof Error&&error.message==='contextSize'?'contextSize':'contextFormat')}
+    finally{setReading(false)}
+  }
   return (
     <Dialog title={t('fromAgenda')} close={close}>
       <label className="brief-field">
@@ -67,6 +91,23 @@ function Agenda({
         />
       </label>
       <small>{t('agendaInfo')}</small>
+      <input type="file" hidden ref={source} accept={formats} aria-label={t('contextOpen')} onChange={e=>{
+        const file=e.currentTarget.files?.[0]
+        e.currentTarget.value=''
+        if(file)void open(file)
+      }}/>
+      <div className="qa-source">
+        <button className="bordered" disabled={reading} onClick={()=>source.current?.click()}><FileUp/>{t('contextOpen')}</button>
+        <span>{t('contextLocal')}</span>
+      </div>
+      {(reading||preview)&&<div className="inline wrap" role="status">
+        {reading?<small>{t('contextReading')}</small>:preview&&<>
+          <small>{preview.terms.length} {t('contextFound')} · {preview.skipped} {t('contextSkipped')}{preview.limited?' · '+t('contextLimit'):''}</small>
+          <span className="grow"/>
+          <button className="link" onClick={()=>setPreview(undefined)}><X/>{t('contextDiscard')}</button>
+        </>}
+      </div>}
+      {problem&&<small role="alert" className="danger">{t(problem)}</small>}
       <div className="inline">
         <h3>{t('meetingTerms')}</h3>
         <span className="grow" />
@@ -116,6 +157,7 @@ export function VocabularyDialog({ doc }: { doc?: Doc }) {
     brief && brief.doc === doc?.id && brief.profile === profile.id ? brief.terms.join(', ') : '',
   )
   const [pair, setPair] = useState(!!bilingual)
+  const [manual, setManual] = useState(!!profile.languagePair?.enabled)
   const [topic, open] = useState<Domain>()
   const [query, search] = useState('')
   const [agenda, showAgenda] = useState(false)
@@ -138,6 +180,7 @@ export function VocabularyDialog({ doc }: { doc?: Doc }) {
   function save() {
     if (busy || invalid) return
     change((s) => selectDictionaries(s, picked))
+    if (meeting && manual !== !!profile.languagePair?.enabled) manualPair(manual)
     display({
       ...(meeting ? { bilingual: pair } : {}),
       ...(next && doc
@@ -150,6 +193,11 @@ export function VocabularyDialog({ doc }: { doc?: Doc }) {
   if (agenda)
     return (
       <Agenda
+        locale={profile.recognition==='auto'?profile.language:profile.recognition}
+        known={data.rules.filter(r=>r.hint&&!r.near&&applies(r,{
+          language:profile.recognition==='auto'?profile.language:profile.recognition,
+          profile:profile.id,workspace:doc?.kind??'dictate',document:doc?.id
+        })).map(r=>r.to)}
         existing={selected}
         close={() => showAgenda(false)}
         save={(list) => {
@@ -248,10 +296,26 @@ export function VocabularyDialog({ doc }: { doc?: Doc }) {
         <div className="vocab-pair">
           <Languages />
           <div className="row-label">
+            <strong>{t('pairTitle')} · DA ↔ EN</strong>
+            <small>{t('pairHint')} {t('pairKeys')}</small>
+          </div>
+          <Toggle label={t('pairTitle')} checked={manual} change={(on) => {
+            setManual(on)
+            if (on) setPair(false)
+          }} />
+        </div>
+      )}
+      {meeting && (
+        <div className="vocab-pair auto-pair">
+          <Languages />
+          <div className="row-label">
             <strong>{t('bilingual')}</strong>
             <small>{t('followTurns')}</small>
           </div>
-          <Toggle label={t('bilingual')} checked={pair} change={setPair} />
+          <Toggle label={t('bilingual')} checked={pair} change={(on) => {
+            setPair(on)
+            if (on) setManual(false)
+          }} />
         </div>
       )}
       <section className="vocab-set">
@@ -307,7 +371,7 @@ export function VocabularyDialog({ doc }: { doc?: Doc }) {
             <small>{selected.length}/12</small>
             <span className="grow" />
             <button className="link" disabled={invalid} onClick={() => showAgenda(true)}>
-              {t('fromAgenda')}
+              {t('fromAgenda')} {t('contextOrFile')}
               <ChevronRight />
             </button>
           </div>

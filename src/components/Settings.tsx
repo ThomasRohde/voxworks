@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
+import { pairLanguage, preferredLanguage } from '../../shared/language-pair.ts'
 import { activeProfile, newProfile, type Profile, type Workspace } from '../../shared/schema.ts'
 import { dictionaryOf } from '../../shared/vocabulary.ts'
 import { languages, packs, type Choice } from '../../shared/languages.ts'
@@ -20,6 +21,8 @@ import { forget } from '../speech/media.ts'
 import { useText } from '../i18n.ts'
 import { Dialog, IconButton, Language, Picker, Row, Toggle } from './ui.tsx'
 import { CaptureMode, MicSelect, InputSelect } from './Recorder.tsx'
+import { presets } from '../../shared/quality/window.ts'
+import { SpeakerPerformance } from './Speakers.tsx'
 
 interface Install extends Event {
   prompt: () => Promise<unknown>
@@ -39,7 +42,9 @@ function Preferences() {
   const t = useText()
   return (
     <>
-      <Row label={t('recognition')} note={p.recognition === 'auto' ? t('autoHint') : undefined}>
+      <Row label={t('recognition')} note={p.languagePair?.enabled
+        ? t('pairTitle')+' · '+languages[pairLanguage(p.languagePair)].name+' · F8'
+        : p.recognition === 'auto' ? t('autoHint') : undefined}>
         <Language<Choice>
           label={t('recognition')}
           auto
@@ -106,7 +111,7 @@ export function Profiles() {
           if (!name.trim()) return
           const next = {
             ...newProfile(name.trim(), profile.language),
-            recognition: profile.recognition,
+            recognition: preferredLanguage(profile),
             target: profile.target,
           }
           change((s) => ({
@@ -212,6 +217,8 @@ function Retention() {
 export function Settings() {
   const { data } = useStudio()
   const t = useText()
+  const meter=useMeter()
+  const quality=data.settings.quality??'balanced'
   const [canInstall, setCanInstall] = useState(!!install)
   useEffect(() => {
     const update = () => setCanInstall(!!install)
@@ -233,6 +240,33 @@ export function Settings() {
       </Row>
       <hr />
       <Preferences />
+      <Row label={t('wordMode')} note={t('modeInfo-'+quality)}>
+        <Picker label={t('wordMode')} value={quality}
+        change={quality=>configure({quality})}
+        options={presets.map(value=>({value,name:t('mode-'+value)}))}/>
+      </Row>
+      {meter.lowMemory?<small>{t('qualityLow')}</small>:!!meter.qualityStats&&
+        <small>{t('qualityExtra')} · {meter.qualityStats.tries} · {(meter.qualityStats.elapsed/1000).toFixed(2)} s</small>}
+      <Row label={t('speakers')} note={t('speakerHelp')}>
+        <Toggle
+          label={t('speakers')}
+          checked={!!data.settings.speakers}
+          change={(speakers) => configure({ speakers })}
+        />
+      </Row>
+      <Row label={t('performance')} note={t('computeHelp')}>
+        <Picker
+          label={t('performance')}
+          value={data.settings.performance ?? 'auto'}
+          change={(performance) => configure({ performance })}
+          options={[
+            { value: 'auto', name: t('autoShort') },
+            { value: 'gpu', name: t('preferGpu') },
+            { value: 'cpu', name: t('cpuOnly') },
+          ]}
+        />
+      </Row>
+      <SpeakerPerformance />
       <Row label={t('micMode')} note={t('micModeHint')}>
         <CaptureMode />
       </Row>

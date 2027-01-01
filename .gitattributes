@@ -1,5 +1,8 @@
 * text=auto eol=lf
 *.wasm binary
+*.onnx binary
+packages/voxworks-ort/*.mjs -text
+packages/voxworks-ort/ThirdPartyNotices.txt -text
 *.gz binary
 *.wav binary
 *.bin binary

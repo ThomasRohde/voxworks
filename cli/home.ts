@@ -1,3 +1,4 @@
+import {storageVersion} from '../shared/compatibility.ts'
 import { mkdir, readFile, rename, writeFile, rm, stat, lstat, open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve, join, dirname } from 'node:path'
@@ -30,7 +31,14 @@ const split = (s: Studio) => ({
   'lexicon/history.json': s.history,
 })
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
-const serialize = (data: unknown) => JSON.stringify({ version: 1, data }, null, 2) + '\n'
+const serialize=(key:FileName, data:unknown)=>{
+  // These values come from the validated split() above.
+  const part:Partial<Studio>=key==='config.json'?{settings:data as Studio['settings']}:
+    key==='documents/library.json'?{documents:data as Studio['documents']}:
+    key==='lexicon/history.json'?{history:data as Studio['history']}:
+    key.startsWith('lexicon/')?{rules:data as Studio['rules']}:{}
+  return JSON.stringify({version:storageVersion(part),data},null,2)+'\n'
+}
 const notFound = (e: unknown) => (e as NodeJS.ErrnoException).code === 'ENOENT'
 async function checkLink(path: string) {
   const info = await lstat(path).catch((e) => {
@@ -123,9 +131,9 @@ async function read(path: string) {
 }
 function decode(key: FileName, raw: string) {
   const record = JSON.parse(raw)
-  if (record?.version > 1) throw new Error('Newer Voxworks format. Upgrade before editing.')
+  if (record?.version > 2) throw new Error('Newer Voxworks format. Upgrade before editing.')
   // Development v0 used {version:0,value}. Only migrate validated payloads.
-  if (![0, 1].includes(record?.version)) throw new Error('Unknown file format')
+  if (![0, 1, 2].includes(record?.version)) throw new Error('Unknown file format')
   return layout[key].parse(record.version === 0 ? record.value : record.data)
 }
 type Transaction = { changes: Partial<Record<FileName, string>>; forget: string[]; removeAudio: string[] }
@@ -162,14 +170,14 @@ async function loadLocked(dir: string) {
         Object.assign(data, { [key]: decode(key, copy) })
         warnings.push(key)
       }
-      await atomic(path, serialize(data[key]))
+      await atomic(path, serialize(key, data[key]))
       continue
     }
     try {
       Object.assign(data, { [key]: decode(key, raw) })
       if (JSON.parse(raw).version === 0) {
         await atomic(backup(dir, key), raw)
-        await atomic(path, serialize(data[key]))
+        await atomic(path, serialize(key, data[key]))
       }
     } catch (e) {
       if (e instanceof Error && e.message.startsWith('Newer Voxworks')) throw e
@@ -186,7 +194,7 @@ async function loadLocked(dir: string) {
           throw new Error('Check damaged files in backups before continuing.')
         }
       }
-      await atomic(path, serialize(data[key]))
+      await atomic(path, serialize(key, data[key]))
       warnings.push(key)
     }
   }
@@ -225,8 +233,8 @@ export function saveHome(dir: string, revision: string, updated: Studio) {
     const keep = audioIds(s)
     entry.removeAudio = [...audioIds(current.state)].filter((id) => !keep.has(id))
     for (const key of filenames) {
-      const value = serialize(next[key])
-      if (serialize(old[key]) === value) continue
+      const value = serialize(key, next[key])
+      if (serialize(key, old[key]) === value) continue
       // Deleting documents or wiping rule history must not leave the deleted text in a rotating backup.
       const forget =
         (key === 'documents/library.json' &&
@@ -236,7 +244,7 @@ export function saveHome(dir: string, revision: string, updated: Studio) {
             !s.settings.saveDocuments ||
             current.state.rules.some((r) => r.document && !s.rules.some((n) => n.id === r.id))))
       if (forget) entry.forget.push(key)
-      else await atomic(backup(dir, key), serialize(old[key]))
+      else await atomic(backup(dir, key), serialize(key, old[key]))
       entry.changes[key] = value
     }
     await atomic(journal(dir), JSON.stringify(entry))

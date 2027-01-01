@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { storageVersion } from './compatibility.ts'
+import { sheetFor } from './speakers/document.ts'
+import { caption, speakerText, transcript, type Text } from './speakers/transcript.ts'
 import { dictionaryOf } from './vocabulary.ts'
 import {
   fields,
@@ -16,7 +19,7 @@ export const types = ['allData', 'settings', 'profiles', 'lexicon', 'templates',
 export type Kind = (typeof types)[number]
 const schema = z.strictObject({
   format: z.literal('voxworks'),
-  version: z.literal(1),
+  version: z.union([z.literal(1),z.literal(2)]),
   kind: z.enum(types),
   data: z.strictObject(fields).partial(),
 })
@@ -42,10 +45,11 @@ export function archive(kind: Kind, s: Studio, only?: Doc | Template): Package {
   if (data.profiles) data.profiles = data.profiles.map((p) => ({ ...p, microphone: '' }))
   if (data.templates && only) data.templates = [only as Template]
   if (data.settings) data.settings = { ...data.settings, account: '', model: '' }
-  return { format: 'voxworks', version: 1, kind, data }
+  return { format: 'voxworks', version:storageVersion(data), kind, data }
 }
 export function readArchive(input: string) {
   const pkg = schema.parse(JSON.parse(input))
+  if(storageVersion(pkg.data)>pkg.version)throw new Error('badImport')
   const keys = fieldsFor[pkg.kind]
   if (Object.keys(pkg.data).length !== keys.length || keys.some((k) => !pkg.data[k]))
     throw new Error('badImport')
@@ -95,14 +99,23 @@ export function merge(s: Studio, pkg: Package): Studio {
       sections: d.sections.map((p) => ({ ...p, audioId: undefined, audioOffset: undefined })),
     })),
     docIds,
-    (d) => ({
-      ...d,
-      sections: d.sections.map((p) => {
+    (d) => {
+      const scopes = new Map<string, string>()
+      const remapped = d.sections.map((p) => {
         const id = sections.has(p.id) ? newId() : p.id
         sections.add(id)
+        scopes.set(p.id, id)
         return { ...p, id }
-      }),
-    }),
+      })
+      if (d.kind === 'transcribe') scopes.set(d.id, docIds.get(d.id) ?? d.id)
+      return {
+        ...d,
+        sections: remapped,
+        ...(d.speakers
+          ? { speakers: d.speakers.map((s) => ({ ...s, scope: scopes.get(s.scope) ?? s.scope })) }
+          : {}),
+      }
+    },
   )
   const relink = (r: Rule) => ({
     ...r,
@@ -166,29 +179,42 @@ export function merge(s: Studio, pkg: Package): Studio {
       offline: incoming.offline || original.offline,
       saveDocuments: original.saveDocuments,
       saveAudio: original.saveAudio,
+      speakers: original.speakers,
+      performance: original.performance,
       account: original.account,
       model: original.model,
     }
   }
   return stateSchema.parse({ settings, profiles, templates, documents, rules, history })
 }
-export function subtitles(doc: Doc, format: 'srt' | 'vtt') {
+export function subtitles(doc: Doc, format: 'srt' | 'vtt', t?: Text) {
   const stamp = (sec: number) => {
     const ms = Math.round(sec * 1000)
     return clock(ms / 1000) + (format === 'srt' ? ',' : '.') + String(ms % 1000).padStart(3, '0')
   }
-  const cues = doc.sections
-    .filter((s) => s.words.length && s.text.trim())
-    .map((s, i) =>
-      [
-        i + 1,
-        stamp(s.words[0].start) + ' --> ' + stamp(s.words.at(-1)!.end),
-        s.text.replace(/\s+/gu, ' ').trim(),
-      ].join('\n'),
+  const cues: string[] = []
+  const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const add = (start: number, end: number, text: string) => {
+    if (!text.trim() || end <= start) return
+    cues.push(
+      [cues.length + 1, stamp(start) + ' --> ' + stamp(end), text.replace(/\s+/gu, ' ').trim()].join('\n'),
     )
+  }
+  for (const s of doc.sections) {
+    const sheet = t && sheetFor(doc, doc.kind === 'transcribe' ? doc.id : s.id)
+    if (t && sheet) {
+      for (const row of transcript([s], sheet)) {
+        if (row.start === undefined || row.end === undefined) continue
+        const name = escape(caption(sheet, row, t)),
+          body = escape(row.text)
+        add(row.start, row.end, format === 'vtt' ? '<v ' + name + '>' + body + '</v>' : name + ' — ' + body)
+      }
+    } else if (s.words.length) add(s.words[0].start, s.words.at(-1)!.end, s.text)
+  }
   return (format === 'vtt' ? 'WEBVTT\n\n' : '') + cues.join('\n\n') + '\n'
 }
-export function exportText(doc: Doc, format: 'txt' | 'md', timestamps: boolean) {
+export function exportText(doc: Doc, format: 'txt' | 'md', timestamps: boolean, t?: Text) {
+  if (t && doc.speakers?.length) return speakerText(doc, format, timestamps, t)
   if (format === 'txt') return documentText(doc, timestamps)
   return documentText(
     {

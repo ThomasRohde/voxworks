@@ -18,9 +18,8 @@ import { activeProfile, newId, documentText, type Template, type Doc } from '../
 import type { Locale } from '../../shared/languages.ts'
 import { useStudio, fresh, panel, patchDoc, display, change } from '../store.ts'
 import { translate, useText } from '../i18n.ts'
-import { EditorBar, Writing, Remember } from './Editor.tsx'
+import { EditorBar, RecordedAnswer } from './Editor.tsx'
 import { Recorder } from './Recorder.tsx'
-import { AudioReview } from './Playback.tsx'
 import { Dialog, IconButton, Language, Picker } from './ui.tsx'
 import { exportData } from './Documents.tsx'
 
@@ -321,9 +320,7 @@ export function Guided({ doc, kind }: { doc?: Doc; kind: Kind }) {
           </div>
           <div className="guide-answer">
             <h2 lang={doc.language}>{section.prompt}</h2>
-            <Writing key={section.id} doc={doc} section={section} />
-            <Remember />
-            {!busy && data.settings.saveAudio && <AudioReview section={section} />}
+            <RecordedAnswer doc={doc} key={section.id} />
           </div>
           <div className="actions guide-actions">
             <button disabled={busy || !index} onClick={() => go(index - 1)}>

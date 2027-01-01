@@ -1,14 +1,14 @@
-architecture "One speech engine, two ways to run it"
-about "Each edition reads the same four compressed speech packs, language detector and WebAssembly engine."
+architecture "Two ways to run Voxworks Studio"
+about "Both editions use the same pinned packages for six languages, speaker models and local CPU and WebGPU runtimes."
 
-input packages "npm packages" "6 pinned dependencies"
+input packages "npm packages" "9 pinned dependencies"
 zone "Corporate Windows"
   service cli "npx voxworks" "127.0.0.1 · port 47381" focal
-  service local "Studio in Edge" "Local speech worker"
+  service local "Studio in Edge" "Speech and speakers"
   store home "Voxworks home" "~/.voxworks"
 zone "Static deployment"
   service build "Pages build" "Verified assets"
-  service site "Studio in a browser" "Local speech worker"
+  service site "Studio in a browser" "Speech and speakers"
   store idb "Browser storage" "IndexedDB"
 
 packages -> cli "Install"

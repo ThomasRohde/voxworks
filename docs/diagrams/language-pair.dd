@@ -1,0 +1,22 @@
+sequence "One conversation, two languages"
+about "Manual Language Pair. Press F8 between words while Studio has focus."
+
+input source "Live audio"
+service studio "Recorder"
+service da "Danish"
+service en "English"
+store doc "Transcript"
+
+source -> studio "One sample clock"
+studio -> da "Danish turn"
+da -> doc "Words and times" async
+studio -> studio "F8 · Next sample" focal
+studio -> da "Finish old words" async
+studio -> en "English turn" async
+en -> studio "Preview new words" async
+da -> studio "Final Danish words" return
+studio -> doc "Append in time order"
+opt "Return to Danish"
+  studio -> da "F8 · Next sample"
+  da -> doc "Continue the same clock"
+studio -> doc "Keep edits and speakers"

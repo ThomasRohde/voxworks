@@ -67,7 +67,7 @@ recognition|Recognition language|Talesprog|Talspråk|Talespråk|Talespråk|Atpa�
 documentLanguage|Document language|Dokumentsprog|Dokumentspråk|Dokumentspråk|Dokumentspråk|Dokumento kalba|Asiakirjan kieli
 target|Translate into|Oversæt til|Översätt till|Oversett til|Omset til|Versti į|Käännä kielelle
 interface|Interface language|Grænsefladesprog|Gränssnittsspråk|Grensesnittspråk|Språk i programmet|Sąsajos kalba|Käyttöliittymän kieli
-auto|Auto-detect|Registrer automatisk|Identifiera automatiskt|Oppdag automatisk|Finn automatisk|Aptikti automatiškai|Tunnista automaattisesti
+auto|Auto-detect · Beta|Registrer automatisk · Beta|Identifiera automatiskt · Beta|Oppdag automatisk · Beta|Finn automatisk · Beta|Aptikti automatiškai · Beta|Tunnista automaattisesti · Beta
 record|Record|Optag|Spela in|Ta opp|Ta opp|Įrašyti|Tallenna ääntä
 recording|Recording|Optager|Spelar in|Tar opp|Tek opp|Įrašoma|Äänitetään
 pause|Pause|Pause|Pausa|Pause|Pause|Pristabdyti|Keskeytä

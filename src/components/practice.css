@@ -1,0 +1,117 @@
+.practice {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: clamp(24px, 6vw, 72px);
+}
+.practice article {
+  max-width: 650px;
+  width: 100%;
+  min-width: 0;
+}
+.practice header,
+.practice-controls,
+.practice footer small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.practice header {
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.practice h1 {
+  font: 470 clamp(2.2rem, 7vw, 4.4rem)/1.12 var(--prose);
+  letter-spacing: -0.045em;
+  margin: 0.55em 0;
+}
+.practice h1 em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 370;
+}
+.practice-deck {
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 28px);
+  background: #232725;
+  border: 1px solid #424644;
+  color: #fff;
+  box-shadow:
+    0 7px 16px #1214130a,
+    0 16px 40px #12141314;
+}
+.practice-wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  margin-bottom: 18px;
+}
+.practice-wave i {
+  width: 0.43%;
+  min-width: 1px;
+  border-radius: 2px;
+  background: #a9b5b0;
+}
+.practice-wave i[data-on='true'] {
+  background: #ff7444;
+}
+.practice-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.practice-controls time {
+  font: 0.97rem var(--mono);
+  white-space: nowrap;
+}
+.practice-controls button {
+  background: #f8f6f1;
+  color: #202322;
+  padding: 11px 16px;
+  font-weight: 600;
+  border-radius: 9px;
+}
+.practice-controls button svg {
+  color: #b9360b;
+}
+.practice-controls button:focus-visible {
+  outline-color: #ff9062;
+}
+.practice ol {
+  margin: 26px 0;
+  padding-left: 1.55rem;
+}
+.practice li {
+  padding-left: 0.6em;
+  margin: 0.8em 0;
+  line-height: 1.55;
+  font-size: 1.05rem;
+}
+.practice li::marker {
+  font: 550 1.03rem var(--mono);
+  color: var(--accent);
+}
+.practice footer {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.practice footer svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+@media (max-width: 500px) {
+  .practice h1 {
+    font-size: clamp(1.75rem, 9vw, 2.4rem);
+  }
+  .practice-controls time {
+    font-size: 0.76rem;
+  }
+  .practice-controls button {
+    padding: 9px 10px;
+    font-size: 0.9rem;
+  }
+}

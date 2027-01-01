@@ -22,6 +22,7 @@ export function dictionaryOf(r: Rule) {
     r.workspace ||
     r.document ||
     r.hint ||
+    r.near ||
     !r.id.startsWith('vw1_')
   )
     return

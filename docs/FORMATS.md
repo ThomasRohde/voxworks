@@ -100,13 +100,33 @@ IDs are unique per collection and contain 1–100 ASCII letters, digits, undersc
 | `library` | documents |
 | `allData` | settings, profiles, templates, rules, history, documents |
 
-Prefer `allData` to preserve cross-references across devices. Exports omit recording bytes and audio pointers, clear device microphone IDs and clear provider account and model selections. A single-document export still contains the original, corrected and current section text, word timings in seconds, rule hits and any saved proposal. Plain text, Markdown, SRT and WebVTT are presentation exports. Subtitle cues use the first and last timed word of each nonempty section. They omit untimed sections.
+Prefer `allData` to preserve cross-references across devices. Exports omit recording bytes and audio pointers, clear device microphone IDs and clear provider account and model selections. A single-document export still contains the original, corrected and current section text, word timings in seconds, rule hits and any saved proposal. A speaker-aware JSON export includes names and turns. Review all fields before sharing.
+
+### Review data in 0.3.0
+
+The portable archive uses version 2 when the selected data requires the newer reader. A selection containing only fields understood by 0.2.0 stays at version 1. Both versions use the same top-level keys and omit audio files. Keep an untouched copy of a workspace before an upgrade.
+
+- An optional `quality` setting selects `live`, `balanced` or `precision`. Omission selects Balanced.
+- A spelling rule may carry a `near` condition, including in its history. Removing that field would change its meaning. The 0.2 portability option excludes these rules and their associated history.
+- A section can contain `languageRuns` with increasing offsets in seconds. Runs describe selected decoder languages. They confer no information about speaker identities.
+- `evidence` can include local alternatives, flags, decisions, context anchors and earlier wording. A selected alternative may supply its own aligned words for speaker view and export. The original `words` array remains the recognition record. Notes and full archives may therefore contain different amounts of sensitive text.
+- Use **Save a 0.2 copy** to import the current visible text, original words, ordinary dictionaries and speaker edits into an isolated older workspace. This excludes the extension fields and all recordings. A full rollback including stored audio needs a separate original backup.
+
+### Speaker data in 0.2.0
+
+A version 1 document can carry an optional `speakers` array. Dictation and guided responses use one timeline per section ID. An imported recording uses one timeline for the document ID. Each timeline has a `scope`, an ordered list of speaker IDs in `order`, optional display names in the `names` map, and `missed` seconds of skipped analysis. Each entry in `turns` has start and end times in seconds, a speaker ID and a source (`mic`, `shared`, `file` or `manual`). `uncertain`, `overlap` and `manual` are optional booleans. Time ranges can overlap. Unresolved labels end in `-unknown`. Only known labels can have names. The format does not accept embeddings.
+
+Shared turns can also carry a `surface` category. Only `browser`, `window` and `monitor` are allowed. The category describes the selection reported by the browser. The browser or operating system controls which sound is provided. Studio never records the source URL, title or device identifier in this field.
+
+Import checks the references, order and scope, and remaps scopes on ID collisions. Settings imports keep your current `speakers` and `performance` choices. The new reader accepts existing 0.1.0 archives without conversion. Older readers cannot open the new optional fields. Before upgrading, keep an independent backup if you might have to return to an earlier release. Give the older release a separate home and restore its own backup there.
+
+Plain text, Markdown, SRT and WebVTT offer **Include speaker labels**. With labels enabled, cues group timed words by voice and section. Typed notes without timestamps are kept in the text exports and omitted from labelled subtitles. With labels disabled, subtitles use the original section-based timing from the first and last timed words. Check manually edited subtitles for alignment. The label switch cannot remove names included in the text itself.
 
 Imports validate the envelope, version and data before merging. Existing records stay in place. A conflicting ID with different content produces a new record and incoming links are remapped together where possible. Imported settings cannot turn off local offline mode, override local retention choices or set provider credentials. Inspect the result after merging, especially when importing only part of another library. Re-importing a changed archive can create additional copies.
 
 ## Durable home and recovery
 
-The npm edition stores each logical file as `{"version":1,"data":...}` in `~/.voxworks` or `VOXWORKS_HOME`. These internal files have a different envelope from a portable archive. Prefer export and import for exchange.
+The npm edition stores each logical file as `{"version":1,"data":...}` or `{"version":2,"data":...}` when the individual file has new fields in `~/.voxworks` or `VOXWORKS_HOME`. These internal files have a different envelope from a portable archive. Prefer export and import for exchange.
 
 | File | Payload |
 | --- | --- |
@@ -115,7 +135,7 @@ The npm edition stores each logical file as `{"version":1,"data":...}` in `~/.vo
 | `templates/index.json` | User templates |
 | `lexicon/personal.json`, `corporate.json`, `corrections.json` | Rule arrays split by category, with language scoping on individual records |
 | `lexicon/history.json` | Bounded revision array |
-| `documents/library.json` | Documents and sections, edits, positions and timed words |
+| `documents/library.json` | Documents, sections, edits, positions, timed words and optional speaker timelines |
 | `recordings/<uuid>.wav` | Opt-in mono recordings from the microphone, shared audio or a mix of both |
 | `models/` | Pack state and optional registered add-ons. The original shipped weights stay in npm. |
 | `backups/` | Rotating previous files and preserved damaged input |

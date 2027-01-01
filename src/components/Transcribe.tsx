@@ -1,10 +1,12 @@
+import {Examples} from './Examples.tsx'
 import { useRef, useState } from 'react'
-import { FileAudio, FileUp, Search, SquarePen, Check, Plus, Globe2 } from 'lucide-react'
+import { AudioLines, FileAudio, FileUp, Search, SquarePen, Check, Plus, Globe2 } from 'lucide-react'
 import { clock, newId, type Doc, activeProfile } from '../../shared/schema.ts'
 import { useText } from '../i18n.ts'
 import { useStudio, fresh, patchDoc, display, notify } from '../store.ts'
 import { EditorBar, Writing, Remember } from './Editor.tsx'
 import { Recognition } from './Recorder.tsx'
+import { Conversation, SpeakerToggle, Backend } from './Speakers.tsx'
 import { VocabularyButton } from './VocabularyButton.tsx'
 import { usePlayback, Player, SyncedText } from './Playback.tsx'
 import { decode, addPeaks, rememberAudio } from '../speech/media.ts'
@@ -25,6 +27,7 @@ export function Transcribe({ doc }: { doc: Doc }) {
   const [query, setQuery] = useState('')
   const [replacement, setReplacement] = useState('')
   const [revision, setRevision] = useState('')
+  const [trial,showTrial]=useState(false)
   const { track, audio, time, setTime, seek } = usePlayback(doc.id, undefined, doc.source + revision)
   async function attach(file: File) {
     if (!doc.source) {
@@ -68,6 +71,7 @@ export function Transcribe({ doc }: { doc: Doc }) {
         <div className="file-top">
           <h1>{t('transcribe')}</h1>
           <div className="inline">
+            <SpeakerToggle />
             <VocabularyButton />
             <Globe2 />
             <Recognition disabled={busy} />
@@ -104,6 +108,7 @@ export function Transcribe({ doc }: { doc: Doc }) {
                   ? t('filePrivacy')
                   : clock(meter.seconds) + ' · ' + (meter.lang ?? t('auto'))}
               </p>
+              <Backend scope={doc.id} />
               <button className="bordered" onClick={cancel}>
                 {t('cancel')}
               </button>
@@ -116,6 +121,9 @@ export function Transcribe({ doc }: { doc: Doc }) {
                 <FileUp />
                 {t('chooseFile')}
               </button>
+              <button type="button" className="link trial-link" aria-haspopup="dialog" onClick={()=>showTrial(true)}>
+                <AudioLines/>{t('trialLink')}
+              </button>
               <small>{t('filePrivacy')}</small>
               {!!bytes && (
                 <small>
@@ -126,6 +134,7 @@ export function Transcribe({ doc }: { doc: Doc }) {
           )}
           {picker}
         </div>
+        {trial&&!busy&&<Examples ready={modelsChecked&&!downloadBytes('auto',models)} close={()=>showTrial(false)}/>}
       </main>
     )
   const filtered = doc.sections.filter((s) => !search || !query || s.text.includes(query))
@@ -203,43 +212,45 @@ export function Transcribe({ doc }: { doc: Doc }) {
         </div>
       )}
       <Remember />
-      <div className="segments">
-        {!filtered.length && <p>{t('noResults')}</p>}
-        {filtered.map((s) => (
-          <div
-            key={s.id}
-            className={
-              'segment' + (time >= s.words[0]?.start && time < s.words.at(-1)?.end! ? ' active' : '')
-            }
-          >
-            <button className="timestamp" disabled={!track} onClick={() => seek(s.words[0]?.start ?? 0)}>
-              {clock(s.words[0]?.start)}
-            </button>
-            {editing === s.id ? (
-              <Writing doc={doc} section={s} compact />
-            ) : (
-              <SyncedText
-                section={s}
-                time={time >= s.words[0]?.start && time < s.words.at(-1)?.end! ? time : -1}
-                seek={track ? seek : undefined}
-              />
-            )}
-            <IconButton
-              label={t(editing === s.id ? 'done' : 'edit')}
-              onClick={() => {
-                const done = editing === s.id
-                setEditing(done ? '' : s.id)
-                if (!done) {
-                  patchDoc(doc.id, { index: doc.sections.indexOf(s) })
-                  display({ selected: undefined })
-                }
-              }}
+      <Conversation key={doc.id} doc={doc} time={time} seek={track ? seek : undefined} editing={search}>
+        <div className="segments">
+          {!filtered.length && <p>{t('noResults')}</p>}
+          {filtered.map((s) => (
+            <div
+              key={s.id}
+              className={
+                'segment' + (time >= s.words[0]?.start && time < s.words.at(-1)?.end! ? ' active' : '')
+              }
             >
-              {editing === s.id ? <Check /> : <SquarePen />}
-            </IconButton>
-          </div>
-        ))}
-      </div>
+              <button className="timestamp" disabled={!track} onClick={() => seek(s.words[0]?.start ?? 0)}>
+                {clock(s.words[0]?.start)}
+              </button>
+              {editing === s.id ? (
+                <Writing doc={doc} section={s} compact />
+              ) : (
+                <SyncedText
+                  section={s}
+                  time={time >= s.words[0]?.start && time < s.words.at(-1)?.end! ? time : -1}
+                  seek={track ? seek : undefined}
+                />
+              )}
+              <IconButton
+                label={t(editing === s.id ? 'done' : 'edit')}
+                onClick={() => {
+                  const done = editing === s.id
+                  setEditing(done ? '' : s.id)
+                  if (!done) {
+                    patchDoc(doc.id, { index: doc.sections.indexOf(s) })
+                    display({ selected: undefined })
+                  }
+                }}
+              >
+                {editing === s.id ? <Check /> : <SquarePen />}
+              </IconButton>
+            </div>
+          ))}
+        </div>
+      </Conversation>
     </main>
   )
 }

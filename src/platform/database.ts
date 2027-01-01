@@ -1,3 +1,4 @@
+import {storageVersion} from '../../shared/compatibility.ts'
 import { defaults, stateSchema, persistent, type Studio } from '../../shared/schema.ts'
 import type { Locale } from '../../shared/languages.ts'
 
@@ -52,15 +53,15 @@ export async function write(store: string, id: string, data?: unknown) {
     done()
   })
 }
-type RecordV1 = { version: 1; revision: string; state: Studio }
+type LocalRecord = { version: 1|2; revision: string; state: Studio }
 export async function readLocal(ui: Locale) {
-  const data = await read<RecordV1>('studio', 'current')
+  const data = await read<LocalRecord>('studio', 'current')
   if (!data) return { state: defaults(ui), revision: '', warnings: [] }
-  if (data.version !== 1) throw new Error('incompatible')
+  if (data.version !== 1 && data.version !== 2) throw new Error('incompatible')
   const parsed = stateSchema.safeParse(data.state)
   if (parsed.success) return { state: parsed.data, revision: data.revision, warnings: [] }
-  const backup = await read<RecordV1>('studio', 'previous')
-  if (!backup || backup.version !== 1) throw new Error('storageError')
+  const backup = await read<LocalRecord>('studio', 'previous')
+  if (!backup || (backup.version !== 1 && backup.version !== 2)) throw new Error('storageError')
   await write('studio', 'damaged-' + Date.now(), data)
   return { state: stateSchema.parse(backup.state), revision: data.revision, warnings: ['IndexedDB'] }
 }
@@ -71,7 +72,8 @@ export async function saveLocal(revision: string, updated: Studio) {
     const store = get('studio')
     const q = store.get('current')
     q.onsuccess = () => {
-      const before = q.result as RecordV1 | undefined
+      const before = q.result as LocalRecord | undefined
+      if(before&&before.version!==1&&before.version!==2)return fail(new Error('incompatible'))
       if ((before?.revision ?? '') !== revision) return fail(new Error('conflict'))
       if (before && stateSchema.safeParse(before.state).success) {
         const keep = new Set(state.documents.flatMap((d) => d.sections.map((p) => p.audioId)))
@@ -85,7 +87,7 @@ export async function saveLocal(revision: string, updated: Studio) {
         else store.put(before, 'previous')
       }
       const next = crypto.randomUUID()
-      store.put({ version: 1, state, revision: next }, 'current')
+      store.put({ version: storageVersion(state), state, revision: next }, 'current')
       done(next)
     }
   })

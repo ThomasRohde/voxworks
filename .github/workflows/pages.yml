@@ -47,6 +47,12 @@ jobs:
       - run: npm run test:review -- --pages
         env:
           TEST_CHROMIUM: /usr/bin/google-chrome
+      - run: npm run test:speakers:ui -- --pages
+        env:
+          TEST_CHROMIUM: /usr/bin/google-chrome
+      - run: npm run test:speakers:cache
+        env:
+          TEST_CHROMIUM: /usr/bin/google-chrome
       - name: Check diagram sources
         run: npm run diagrams && git diff --exit-code -- docs/diagrams
       - if: steps.target.outputs.publish == 'true'

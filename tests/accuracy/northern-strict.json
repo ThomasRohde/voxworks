@@ -1,0 +1,13 @@
+{
+  "fixedAt": "2026-12-31 20:56:14 UTC",
+  "role": "Secondary ablation, after the small screen failure and before any inference on independent confirmation data. Never adjust using confirmation transcripts or outcomes. Multiple development options have been explored. Descriptive paired intervals do not account for model selection.",
+  "primary": "Apply northern-confirm.json as written. Retain all results, including the small validation failure. Only consider this conservative alternative if the first rule fails confirmation.",
+  "development": "With the original gate and the same acoustic shortlist, require Swedish support at least half the Norwegian score instead of 30%. Fewer decisions. Development 10 corrections in 52 Swedish clips, none added in 52 Bokmål clips. No added prediction pass. Acoustic variants and larger learned calibrators remain off.",
+  "test": "Compare a fresh run against the same CPU 0.2.0 observations on all 320 recordings. The secondary rule must meet every fixed threshold in northern-confirm.json and introduce zero wrong starts on both languages. If neither passes, disable both. No additional decisions on these inputs. Never use these observations as a replacement for the main study or untouched six-language reserve.",
+  "pins": {
+    "tests/accuracy/northern-confirm.json": "29982cf19bce6cd6096d9f1e9c75fef13117219b328196dbbb7ec4deb4f6752b",
+    "artifacts/paired/confirm/shared/quality/selection.ts": "ff3491202a0a388c309251c5fa4806dc622ff79a48bff57dc269aaf2f3ec6eac",
+    "artifacts/paired/strict/shared/quality/selection.ts": "0871f0d30b8ae61dff07bed9333b7eee2224aabf0fbaa4ed71859070366bdb5e",
+    ".scratch/paired/northfresh.json": "776eba1581d0cbc794818cddcecb253720f0c499ee2a05288f744257b220bc87"
+  }
+}

@@ -1,0 +1,25 @@
+sequence "Who spoke when?"
+about "Two inputs share one clock. Speaker labels are local estimates. An overlap has one transcript and can have several voices."
+
+input capture "Mic or tab"
+service text "tinyasr · CPU"
+service voices "Speakers"
+service gpu "WebGPU"
+store note "Document"
+
+capture -> voices "Separate lanes" focal
+capture -> text "Echo-checked mix"
+opt "Auto or Prefer WebGPU"
+  voices -> gpu "Synthetic probe"
+  gpu -> voices "Timing and parity" return
+loop "Every three seconds"
+  text -> note "Timed words" async
+  voices -> voices "Segment on CPU"
+  opt "Verified GPU"
+    voices -> gpu "Clean speech frames"
+    gpu -> voices "Embedding" return
+  opt "GPU fails"
+    voices -> voices "Retry once on CPU"
+  voices -> note "Match and refine turns" async
+voices -> note "Respect names and edits"
+voices -> voices "Discard voice features"

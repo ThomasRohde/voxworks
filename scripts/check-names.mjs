@@ -34,7 +34,7 @@ for (const name of names) {
 }
 await mkdir('artifacts', { recursive: true })
 await writeFile(
-  'artifacts/names.json',
+  'artifacts/names-' + manifest.version + '.json',
   JSON.stringify({ checked: new Date().toISOString(), registry: registry.hostname, checks }, null, 2),
 )
 if (checks.some((item) => item.result === 'Unknown')) process.exitCode = 1

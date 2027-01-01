@@ -1,0 +1,31 @@
+dialog.wide:has(.trial){width:min(920px,95vw)}
+.trial{display:grid;gap:18px;text-align:left}
+.trial>p{margin:0;line-height:1.55}
+.trial-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trial-grid article{min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.trial-stamp{display:flex;align-items:center;gap:7px;letter-spacing:.055em;text-transform:uppercase;font-size:.73rem;font-weight:720;color:var(--green)}
+.trial-grid article+article .trial-stamp{color:var(--accent)}
+.trial h3{margin:14px 0 6px;font-size:1.2rem;line-height:1.3}
+.trial-grid p{margin:0;color:var(--dim);line-height:1.5;font-size:.94rem}
+.trial-start{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:clamp(14px,4vh,40px) 8px;background:var(--rail);border-radius:12px}
+.trial-start>svg{width:48px;height:48px;color:var(--accent)}
+.trial-audio{display:flex;align-items:center;gap:10px;padding:12px;background:#1a2a27;color:#fff;border-radius:12px;margin:18px 0}
+.trial-audio button{color:inherit;border:1px solid #8e9c98;border-radius:50%;width:36px;height:36px;padding:0;flex-shrink:0;justify-content:center}
+.trial-audio svg:not(button svg){height:38px;flex:1;min-width:24px}
+.trial-audio rect{fill:#93422d}
+.trial-audio path:not(button path){stroke:#c6ddd6;stroke-linecap:round;stroke-width:1.5}
+.trial-audio path[data-heard=true]{stroke:#ff955f}
+.trial-audio time{font:500 .8rem var(--mono);white-space:nowrap}
+.trial dl{margin:0}
+.trial dt{font-size:.82rem;color:var(--dim);font-weight:550;margin-bottom:4px}
+.trial dd{margin:0 0 14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.trial .trial-before{color:var(--dim);font-style:italic}
+.trial mark{display:inline;padding:1px 5px;border-radius:4px;color:#8f301b;background:#ffdfcd;font-weight:620;font-size:.92em}
+.trial-credit{font-size:.8rem;color:var(--dim)}
+.trial summary{font-weight:600;cursor:pointer;margin-bottom:10px}
+.trial-link{gap:7px;justify-content:center}
+@media(max-width:700px){
+ .trial-grid{grid-template-columns:minmax(0,1fr)}
+ .trial-grid article{padding:14px}
+ .trial-audio{gap:7px;padding:8px}
+}

@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { registry, npx } from './registry.ts'
+import { registry, npx, packageCount } from './registry.ts'
 import { scratch, close, executablePath } from './harness.ts'
 import type { AddressInfo } from 'node:net'
 
@@ -66,7 +66,7 @@ try {
     await delay(100)
   }
   assert.equal(JSON.parse(await readFile(file, 'utf8')).data[0].kind, 'dictate')
-  assert.equal(server.requests.filter((path) => path.endsWith('.tgz')).length, 7)
+  assert.equal(server.requests.filter((path) => path.endsWith('.tgz')).length, packageCount)
   console.log('Dedicated application loaded', report, windowMs, 'ms')
   await inspect(true)
   assert.equal(child.exitCode, null)

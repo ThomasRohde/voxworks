@@ -38,12 +38,12 @@ import { useText } from './i18n.ts'
 import { Dialog, DocRow, IconButton } from './components/ui.tsx'
 import { Dictate } from './components/Editor.tsx'
 import { Transcribe } from './components/Transcribe.tsx'
-import { start, stop, useMeter, cancel } from './speech/controller.ts'
+import { start, stop, useCapturePhase, cancel } from './speech/controller.ts'
 import { Supporting } from './components/Workspaces.tsx'
 
-const Models=lazy(async()=>({default:(await import('./components/Models.tsx')).Models}))
-const Guided=lazy(async()=>({default:(await import('./components/Guided.tsx')).Guided}))
-const Lexicon=lazy(async()=>({default:(await import('./components/Lexicon.tsx')).Lexicon}))
+const Models = lazy(async () => ({ default: (await import('./components/Models.tsx')).Models }))
+const Guided = lazy(async () => ({ default: (await import('./components/Guided.tsx')).Guided }))
+const Lexicon = lazy(async () => ({ default: (await import('./components/Lexicon.tsx')).Lexicon }))
 
 const workspaces = {
   dictate: Mic,
@@ -67,7 +67,7 @@ function Commands() {
   const [query, setQuery] = useState('')
   const { data, focus } = useStudio()
   const hasDoc = !!activeDoc(data, data.settings.workspace as Workspace)
-  const choices = [...spaces, ...panels, 'new', ...(hasDoc ? ['focus', 'export', 'lens'] : [])].filter((k) =>
+  const choices = [...spaces, ...panels, 'new', ...(hasDoc ? ['focus', 'export', 'lens','accuracy'] : [])].filter((k) =>
     t(k).toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   )
   function run(id: string) {
@@ -200,8 +200,10 @@ function App() {
   const doc = workspace !== 'lexicon' ? activeDoc(data, workspace) : undefined
   const t = useText()
   const [drawer, setDrawer] = useState(false)
-  const meter = useMeter()
-  const active = meter.phase === 'recording' || meter.phase === 'paused'
+  // Keep the 25 Hz meter local to the recorder. Re-rendering the editor and
+  // navigation for every audio packet becomes expensive on a long call.
+  const phase = useCapturePhase()
+  const active = phase === 'recording' || phase === 'paused'
   useEffect(() => {
     document.documentElement.lang = ui
     const dark = window.matchMedia('(prefers-color-scheme: dark)')
@@ -228,12 +230,12 @@ function App() {
         e.preventDefault()
         if (!busy) start(doc)
         else if (active) stop()
-        else if (meter.phase === 'waiting' || meter.phase === 'download') cancel()
+        else if (phase === 'waiting' || phase === 'shareWaiting' || phase === 'download') cancel()
       }
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [doc, active, busy, meter.phase])
+  }, [doc, active, busy, phase])
   if (!ready)
     return (
       <div className="boot">
@@ -313,20 +315,20 @@ function App() {
         {workspace === 'dictate' && doc && <Dictate doc={doc} />}
         {workspace === 'transcribe' && doc && <Transcribe key={doc.id} doc={doc} />}
         <Suspense fallback={<div role="status">{t('loading')}</div>}>
-        {(workspace === 'debrief' || workspace === 'interview') && (
-          <Guided key={doc?.id ?? workspace} doc={doc} kind={workspace} />
-        )}
-        {workspace === 'lexicon' && <Lexicon />}
+          {(workspace === 'debrief' || workspace === 'interview') && (
+            <Guided key={doc?.id ?? workspace} doc={doc} kind={workspace} />
+          )}
+          {workspace === 'lexicon' && <Lexicon />}
         </Suspense>
       </div>
       <Suspense fallback={<div role="status">{t('loading')}</div>}>
-      {modal === 'models' ? (
-        <Models />
-      ) : modal === 'commands' ? (
-        <Commands />
-      ) : (
-        modal && <Supporting key={modal} modal={modal} doc={doc} />
-      )}
+        {modal === 'models' ? (
+          <Models />
+        ) : modal === 'commands' ? (
+          <Commands />
+        ) : (
+          modal && <Supporting key={modal} modal={modal} doc={doc} />
+        )}
       </Suspense>
       {!modal && notice && (
         <div className="toast" role="status">
